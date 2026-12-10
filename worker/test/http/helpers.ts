@@ -1,5 +1,4 @@
 import worker from "../../index";
-import type { ExecutionContext } from "@cloudflare/workers-types";
 import type {
   Env,
   SleepEntry,
@@ -27,12 +26,6 @@ export async function createHttpEnv(): Promise<Env> {
   const env = await createTestD1Env();
   await clearD1Tables(env);
 
-  if (!env.ASSETS) {
-    env.ASSETS = {
-      fetch: async () => new Response("Not found", { status: 404 }),
-    };
-  }
-
   return env;
 }
 
@@ -43,13 +36,7 @@ export async function request(
 ): Promise<Response> {
   const url = new URL(path, "http://localhost");
   const req = new Request(url, init);
-  const ctx: ExecutionContext = {
-    waitUntil(_promise: Promise<unknown>) {
-      void _promise;
-    },
-    passThroughOnException() {},
-  };
-  return worker.fetch(req, env, ctx);
+  return worker.fetch(req, env);
 }
 
 export async function requestJson<T = unknown>(

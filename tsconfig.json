@@ -15,8 +15,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
-    "types": ["@cloudflare/workers-types/2023-07-01", "bun-types"]
+    "types": ["bun-types"]
   },
-  "include": ["src", "shared", "worker"],
+  "include": ["src", "shared", "worker", "server", "scripts"],
   "exclude": ["worker/test"]
 }

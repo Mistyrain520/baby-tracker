@@ -18,7 +18,7 @@ type AppBindings = {
   Bindings: Env;
 };
 
-const app = new Hono<AppBindings>();
+export const app = new Hono<AppBindings>();
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) {
@@ -43,6 +43,11 @@ app.use(
   }),
 );
 
+app.get("/health", async (c) => {
+  await c.env.DB.prepare("SELECT 1").first();
+  return c.json({ status: "ok" });
+});
+
 // Auth routes (no authentication required)
 app.route("/api/auth", auth);
 
@@ -57,12 +62,7 @@ app.route("/api/history", history);
 app.route("/api/daily-tasks", dailyTasks);
 app.route("/api/growth", growth);
 
-// Fallback: serve static assets (SPA)
-app.all("*", async (c) => {
-  if (c.env.ASSETS) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return c.env.ASSETS.fetch(c.req.raw as any) as unknown as Response;
-  }
+app.all("*", (c) => {
   return c.json({ error: "未找到" }, 404);
 });
 

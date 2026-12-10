@@ -2,6 +2,14 @@ import { describe, test, expect } from "bun:test";
 import { createHttpEnv, requestJson, authenticateWithPin } from "./helpers";
 
 describe("HTTP /api/auth", () => {
+  test("health check validates the database connection", async () => {
+    const env = await createHttpEnv();
+    const { res, body } = await requestJson<{ status: string }>(env, "/health");
+
+    expect(res.status).toBe(200);
+    expect(body.status).toBe("ok");
+  });
+
   test("verifies PIN and returns token", async () => {
     const env = await createHttpEnv();
 

@@ -36,11 +36,13 @@
 
 ### API
 
-使用 Cloudflare Workers、Hono 和 D1 SQLite，采用分层架构和手动依赖注入：
+使用 Bun、Hono 和 SQLite，采用分层架构和手动依赖注入：
 
+- 服务入口：`server/index.ts`（HTTP 服务、静态资源和 SPA 回退）
+- 数据库迁移：`server/migrations.ts`
 - 路由：`worker/routes/`（HTTP 处理与 Zod 校验）
 - 用例：`worker/usecases/`（业务逻辑）
-- 仓储：`worker/repositories/`（接口与 D1 实现）
+- 仓储：`worker/repositories/`（接口与 SQLite 实现）
 - 计时逻辑：`worker/utils/timer.ts`（支持暂停的已用时间计算）
 
 计时状态由服务端管理，双方通过首页轮询看到相同的活动计时器。
@@ -48,7 +50,11 @@
 ## 开发
 
 ```bash
-make start             # 安装依赖、执行迁移并启动开发服务器
+bun install
+bun run db:migrate
+bun run dev
+
+make start             # 安装依赖、执行迁移并启动前后端开发进程
 make can-release       # CI 检查：代码规范与测试
 make build             # 构建生产版本
 ```
@@ -58,15 +64,36 @@ make build             # 构建生产版本
 ### 数据库
 
 ```bash
-make db                # 重置并迁移本地数据库
-make db/remote         # 迁移远程数据库
+make db                # 迁移本地 SQLite
 ```
 
-### 部署
+本地数据库默认位于 `data/baby-tracker.db`。可以通过 `DATABASE_PATH` 指定其他位置。
 
-```bash
-make ship              # 类型检查、构建、迁移远程数据库并部署
+## 部署到 Railway
+
+项目包含 `Dockerfile` 和 `railway.toml`，Railway 会执行：
+
+```text
+bun install --frozen-lockfile
+bun run build
+bun run start
 ```
+
+部署前必须在 Railway 服务中创建一个持久卷，并挂载到：
+
+```text
+/data
+```
+
+运行时数据库路径：
+
+```text
+DATABASE_PATH=/data/baby-tracker.db
+```
+
+服务启动时会自动执行尚未应用的 SQLite 迁移。`PORT` 由 Railway 自动注入。健康检查地址为 `/health`。
+
+如果没有挂载 `/data` 持久卷，重新部署后 SQLite 数据可能丢失。
 
 ## 许可证
 

@@ -1,6 +1,7 @@
+import type { SqliteDatabase } from "./db/sqlite";
+
 export interface Env {
-  DB: import("@cloudflare/workers-types").D1Database;
-  ASSETS?: import("@cloudflare/workers-types").Fetcher;
+  DB: SqliteDatabase;
   PIN_HASH?: string;
 }
 
