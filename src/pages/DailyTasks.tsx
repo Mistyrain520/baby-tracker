@@ -45,7 +45,7 @@ function DeleteButton({ onDelete }: { onDelete: () => Promise<void> }) {
 
   return (
     <Button variant="danger" fullWidth onClick={handleClick}>
-      {confirming ? "Tap again to confirm delete" : "Delete"}
+      {confirming ? "再点一次确认删除" : "删除"}
     </Button>
   );
 }
@@ -56,9 +56,9 @@ function daysUntilDue(nextDueDate: string | null): string {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const due = new Date(nextDueDate + "T00:00:00");
   const diff = Math.round((due.getTime() - today.getTime()) / 86400000);
-  if (diff <= 0) return "Due today";
-  if (diff === 1) return "Due tomorrow";
-  return `Due in ${diff} days`;
+  if (diff <= 0) return "今天到期";
+  if (diff === 1) return "明天到期";
+  return `${diff} 天后到期`;
 }
 
 export default function DailyTasks() {
@@ -102,13 +102,13 @@ export default function DailyTasks() {
 
   return (
     <PageContainer>
-      <PageHeader title="Daily Tasks" subtitle="Recurring to-dos" />
+      <PageHeader title="日常任务" subtitle="周期性待办" />
 
       {tasks.length === 0 && !isLoading ? (
         <EmptyState
           icon={<ListChecks className="w-6 h-6" />}
-          title="No tasks yet"
-          description="Tap Add to create your first recurring task"
+          title="暂无任务"
+          description="点击“添加”创建第一个周期性任务"
         />
       ) : (
         <>
@@ -116,7 +116,7 @@ export default function DailyTasks() {
           {dueTasks.length > 0 && (
             <div className="mb-5">
               <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-3">
-                Due today
+                今日待办
               </h2>
               <div className="space-y-2">
                 {dueTasks.map((task) => (
@@ -124,7 +124,7 @@ export default function DailyTasks() {
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => handleToggleComplete(task)}
-                        aria-label={`Complete ${task.name}`}
+                        aria-label={`完成${task.name}`}
                         className="text-[var(--color-text-tertiary)] hover:text-[var(--color-accent)] transition-colors shrink-0"
                       >
                         <Circle className="w-6 h-6" />
@@ -151,7 +151,7 @@ export default function DailyTasks() {
           {completedTasks.length > 0 && (
             <div className="mb-5">
               <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-3">
-                Done
+                已完成
               </h2>
               <div className="space-y-2">
                 {completedTasks.map((task) => (
@@ -163,7 +163,7 @@ export default function DailyTasks() {
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => handleToggleComplete(task)}
-                        aria-label={`Uncomplete ${task.name}`}
+                        aria-label={`取消完成${task.name}`}
                         className="text-[var(--color-success)] shrink-0"
                       >
                         <CheckCircle2 className="w-6 h-6" />
@@ -190,7 +190,7 @@ export default function DailyTasks() {
           {upcomingTasks.length > 0 && (
             <div className="mb-5">
               <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-3">
-                Upcoming
+                即将到期
               </h2>
               <div className="space-y-2">
                 {upcomingTasks.map((task) => (
@@ -224,7 +224,10 @@ export default function DailyTasks() {
         </>
       )}
 
-      <FloatingActionButton onClick={() => setShowAddModal(true)} label="Add" />
+      <FloatingActionButton
+        onClick={() => setShowAddModal(true)}
+        label="添加"
+      />
 
       {/* Add Modal */}
       <AddTaskModal
@@ -290,23 +293,23 @@ function AddTaskModal({
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", "Task created");
+      showToast("success", "任务已创建");
       onSaved();
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="New Task">
+    <Modal isOpen={isOpen} onClose={onClose} title="新建任务">
       <div className="space-y-4">
         <Input
-          label="Task name"
-          placeholder="e.g. Vitamin D drops"
+          label="任务名称"
+          placeholder="例如：维生素 D 滴剂"
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoFocus
         />
         <Input
-          label="Frequency (days)"
+          label="频率（天）"
           type="number"
           min="1"
           max="365"
@@ -315,11 +318,11 @@ function AddTaskModal({
           hint={formatFrequency(parseInt(frequency) || 1)}
         />
         <Input
-          label="Start date"
+          label="开始日期"
           type="date"
           value={startDate}
           onChange={(e) => setStartDate(e.target.value)}
-          hint="Leave empty to start today"
+          hint="留空则从今天开始"
         />
         <Button
           fullWidth
@@ -327,7 +330,7 @@ function AddTaskModal({
           isLoading={saving}
           disabled={!name.trim()}
         >
-          Add Task
+          添加任务
         </Button>
       </div>
     </Modal>
@@ -374,7 +377,7 @@ function EditTaskModal({
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", "Task updated");
+      showToast("success", "任务已更新");
       onSaved();
     }
   };
@@ -385,21 +388,21 @@ function EditTaskModal({
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", "Task deleted");
+      showToast("success", "任务已删除");
       onDeleted();
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Task">
+    <Modal isOpen={isOpen} onClose={onClose} title="编辑任务">
       <div className="space-y-4">
         <Input
-          label="Task name"
+          label="任务名称"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <Input
-          label="Frequency (days)"
+          label="频率（天）"
           type="number"
           min="1"
           max="365"
@@ -408,11 +411,11 @@ function EditTaskModal({
           hint={formatFrequency(parseInt(frequency) || 1)}
         />
         <Input
-          label="Start date"
+          label="开始日期"
           type="date"
           value={startDate}
           onChange={(e) => setStartDate(e.target.value)}
-          hint="Leave empty to start today"
+          hint="留空则从今天开始"
         />
         <Button
           fullWidth
@@ -420,7 +423,7 @@ function EditTaskModal({
           isLoading={saving}
           disabled={!name.trim()}
         >
-          Save
+          保存
         </Button>
         <DeleteButton onDelete={handleDelete} />
       </div>

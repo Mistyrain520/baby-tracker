@@ -27,19 +27,19 @@ describe("cn", () => {
 
 describe("formatDuration", () => {
   test("formats seconds only", () => {
-    expect(formatDuration(45)).toBe("45s");
+    expect(formatDuration(45)).toBe("45秒");
   });
 
   test("formats minutes and seconds", () => {
-    expect(formatDuration(125)).toBe("2m 5s");
+    expect(formatDuration(125)).toBe("2分钟5秒");
   });
 
   test("formats hours and minutes", () => {
-    expect(formatDuration(3725)).toBe("1h 2m");
+    expect(formatDuration(3725)).toBe("1小时2分钟");
   });
 
   test("formats zero", () => {
-    expect(formatDuration(0)).toBe("0s");
+    expect(formatDuration(0)).toBe("0秒");
   });
 });
 
@@ -58,19 +58,19 @@ describe("formatTimerDisplay", () => {
 });
 
 describe("formatTimeSince", () => {
-  test("returns 'Just now' for recent times", () => {
+  test("returns '刚刚' for recent times", () => {
     const now = new Date().toISOString();
-    expect(formatTimeSince(now)).toBe("Just now");
+    expect(formatTimeSince(now)).toBe("刚刚");
   });
 
   test("returns minutes ago", () => {
     const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-    expect(formatTimeSince(fiveMinAgo)).toBe("5m ago");
+    expect(formatTimeSince(fiveMinAgo)).toBe("5分钟前");
   });
 
   test("returns hours and minutes ago", () => {
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
-    expect(formatTimeSince(twoHoursAgo)).toBe("2h 0m ago");
+    expect(formatTimeSince(twoHoursAgo)).toBe("2小时前");
   });
 });
 
@@ -80,14 +80,14 @@ describe("formatRelativeDay", () => {
     expect(formatRelativeDay(now)).toBe("");
   });
 
-  test("returns 'Yesterday' for yesterday", () => {
+  test("returns '昨天' for yesterday", () => {
     const yesterday = new Date(Date.now() - 86400000).toISOString();
-    expect(formatRelativeDay(yesterday)).toBe("Yesterday");
+    expect(formatRelativeDay(yesterday)).toBe("昨天");
   });
 
   test("returns days ago for older dates", () => {
     const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString();
-    expect(formatRelativeDay(threeDaysAgo)).toBe("3d ago");
+    expect(formatRelativeDay(threeDaysAgo)).toBe("3天前");
   });
 });
 
@@ -102,31 +102,29 @@ describe("formatTime", () => {
 describe("formatDate", () => {
   test("formats date string", () => {
     const result = formatDate("2026-03-23");
-    expect(result).toMatch(/Mon|Tue|Wed|Thu|Fri|Sat|Sun/);
+    expect(result).toMatch(/周[一二三四五六日]/);
     expect(result).toContain("23");
-    expect(result).toContain("Mar");
+    expect(result).toContain("3月");
   });
 });
 
 describe("formatFrequency", () => {
-  test("returns 'Daily' for 1 day", () => {
-    expect(formatFrequency(1)).toBe("Daily");
+  test("returns '每天' for 1 day", () => {
+    expect(formatFrequency(1)).toBe("每天");
   });
 
-  test("returns 'Weekly' for 7 days", () => {
-    expect(formatFrequency(7)).toBe("Weekly");
+  test("returns '每周' for 7 days", () => {
+    expect(formatFrequency(7)).toBe("每周");
   });
 
-  test("returns 'Every N days' for other values", () => {
-    expect(formatFrequency(3)).toBe("Every 3 days");
+  test("returns '每 N 天' for other values", () => {
+    expect(formatFrequency(3)).toBe("每 3 天");
   });
 });
 
 describe("getGreeting", () => {
   test("returns a greeting string", () => {
     const result = getGreeting();
-    expect(
-      ["Good morning", "Good afternoon", "Good evening"].includes(result),
-    ).toBe(true);
+    expect(["早上好", "下午好", "晚上好"].includes(result)).toBe(true);
   });
 });

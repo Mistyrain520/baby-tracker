@@ -23,10 +23,10 @@ describe("Dashboard", () => {
     setupDashboardHandlers();
     renderAppAsAuthenticated(<Dashboard />);
 
-    expect(await screen.findByText(/feeds/i)).toBeInTheDocument();
-    expect(screen.getByText(/sleeps/i)).toBeInTheDocument();
-    expect(screen.getByText(/nappies/i)).toBeInTheDocument();
-    expect(screen.getByText(/tasks/i)).toBeInTheDocument();
+    expect(await screen.findByText("喂养")).toBeInTheDocument();
+    expect(screen.getByText("睡眠")).toBeInTheDocument();
+    expect(screen.getByText("尿布")).toBeInTheDocument();
+    expect(screen.getByText("任务")).toBeInTheDocument();
 
     // Verify counts from fixture data (feed_count: 3, sleep_count: 2, nappy_count: 4)
     expect(screen.getByText("3")).toBeInTheDocument();
@@ -38,8 +38,8 @@ describe("Dashboard", () => {
     setupDashboardHandlers();
     renderAppAsAuthenticated(<Dashboard />);
 
-    await screen.findByText(/feeds/i);
-    const lastTexts = screen.getAllByText(/^last .+ ago$/);
+    await screen.findByText("喂养");
+    const lastTexts = screen.getAllByText(/^上次 .+前$/);
     expect(lastTexts.length).toBe(3);
   });
 
@@ -59,7 +59,7 @@ describe("Dashboard", () => {
     });
     renderAppAsAuthenticated(<Dashboard />);
 
-    expect(await screen.findByText(/sleep/i)).toBeInTheDocument();
+    expect((await screen.findAllByText("睡眠")).length).toBeGreaterThan(0);
   });
 
   test("shows 'none yet' when no last entries", async () => {
@@ -71,8 +71,8 @@ describe("Dashboard", () => {
     });
     renderAppAsAuthenticated(<Dashboard />);
 
-    expect(await screen.findByText(/feeds/i)).toBeInTheDocument();
-    const noneYet = screen.getAllByText("none yet");
+    expect(await screen.findByText("喂养")).toBeInTheDocument();
+    const noneYet = screen.getAllByText("暂无");
     expect(noneYet.length).toBe(3);
   });
 
@@ -81,10 +81,10 @@ describe("Dashboard", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Dashboard />);
 
-    await user.click(await screen.findByText("Log"));
-    await user.click(await screen.findByText("Wet Nappy"));
+    await user.click(await screen.findByRole("button", { name: "记录" }));
+    await user.click(await screen.findByText("尿湿"));
 
-    expect(await screen.findByText(/wet nappy logged/i)).toBeInTheDocument();
+    expect(await screen.findByText("尿湿尿布已记录")).toBeInTheDocument();
   });
 
   test("opens quick-add modal and starts sleep timer", async () => {
@@ -92,10 +92,10 @@ describe("Dashboard", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Dashboard />);
 
-    await user.click(await screen.findByText("Log"));
-    await user.click(await screen.findByText("Sleep"));
+    await user.click(await screen.findByRole("button", { name: "记录" }));
+    await user.click(await screen.findByRole("button", { name: "睡眠" }));
 
-    expect(await screen.findByText(/sleep timer started/i)).toBeInTheDocument();
+    expect(await screen.findByText("已开始记录睡眠")).toBeInTheDocument();
   });
 
   test("shows daily tasks in stats grid", async () => {
@@ -108,24 +108,24 @@ describe("Dashboard", () => {
     });
     renderAppAsAuthenticated(<Dashboard />);
 
-    expect(await screen.findByText(/tasks/i)).toBeInTheDocument();
-    expect(screen.getByText("due today")).toBeInTheDocument();
+    expect(await screen.findByText("任务")).toBeInTheDocument();
+    expect(screen.getByText("今日待办")).toBeInTheDocument();
   });
 
   test("shows error toast when quick-add nappy fails", async () => {
     setupDashboardHandlers();
     server.use(
       http.post(`${TEST_BASE_URL}/api/nappy`, () => {
-        return HttpResponse.json({ error: "Server error" }, { status: 500 });
+        return HttpResponse.json({ error: "服务器错误" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Dashboard />);
 
-    await user.click(await screen.findByText("Log"));
-    await user.click(await screen.findByText("Wet Nappy"));
+    await user.click(await screen.findByRole("button", { name: "记录" }));
+    await user.click(await screen.findByText("尿湿"));
 
-    expect(await screen.findByText("Server error")).toBeInTheDocument();
+    expect(await screen.findByText("服务器错误")).toBeInTheDocument();
   });
 
   test("shows growth card with latest weight", async () => {
@@ -147,8 +147,8 @@ describe("Dashboard", () => {
     );
     renderAppAsAuthenticated(<Dashboard />);
 
-    expect(await screen.findByText(/growth/i)).toBeInTheDocument();
-    expect(await screen.findByText(/4\.30kg/)).toBeInTheDocument();
+    expect(await screen.findByText("生长")).toBeInTheDocument();
+    expect(await screen.findByText(/4\.30千克/)).toBeInTheDocument();
   });
 
   test("shows growth card with 'No entries yet' when empty", async () => {
@@ -160,8 +160,8 @@ describe("Dashboard", () => {
     );
     renderAppAsAuthenticated(<Dashboard />);
 
-    expect(await screen.findByText(/growth/i)).toBeInTheDocument();
-    expect(await screen.findByText(/no entries yet/i)).toBeInTheDocument();
+    expect(await screen.findByText("生长")).toBeInTheDocument();
+    expect(await screen.findByText("暂无记录")).toBeInTheDocument();
   });
 
   test("shows growth card with height when only height present", async () => {
@@ -184,6 +184,6 @@ describe("Dashboard", () => {
     );
     renderAppAsAuthenticated(<Dashboard />);
 
-    expect(await screen.findByText(/54\.5cm/)).toBeInTheDocument();
+    expect(await screen.findByText(/54\.5厘米/)).toBeInTheDocument();
   });
 });

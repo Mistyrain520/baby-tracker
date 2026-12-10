@@ -11,7 +11,7 @@ const history = new Hono<AppBindings>();
 history.get("/", async (c) => {
   const date = c.req.query("date");
   if (!date) {
-    return c.json({ error: "date query parameter required" }, 400);
+    return c.json({ error: "缺少 date 查询参数" }, 400);
   }
 
   const tz = parseInt(c.req.query("tz") ?? "0", 10);
@@ -67,7 +67,7 @@ history.get("/summary", async (c) => {
   const to = c.req.query("to");
 
   if (!from || !to) {
-    return c.json({ error: "from and to query parameters required" }, 400);
+    return c.json({ error: "缺少 from 和 to 查询参数" }, 400);
   }
 
   const tz = parseInt(c.req.query("tz") ?? "0", 10);

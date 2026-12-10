@@ -1,73 +1,73 @@
-# Baby Tracker
+# 宝宝记录
 
-A shared baby tracking PWA for logging sleep, feeds, nappies, pumping sessions, and growth measurements.
+一个可供家人共同使用的宝宝记录 PWA，用于记录睡眠、喂养、尿布、吸奶和生长数据。
 
-I originally used [Jeeves](https://github.com/eddmann/jeeves) (my AI assistant) to help manage baby tracking through conversational commands. It worked well, but I wanted something with a dedicated UI that I could share with my wife and iterate on independently from the assistant itself.
+最初，我通过 [Jeeves](https://github.com/eddmann/jeeves)（我的 AI 助手）用对话管理宝宝记录。它很好用，但我希望有一个独立界面，可以和伴侣一起使用，并脱离助手持续迭代。
 
-Built so two parents can track everything from their phones with no accounts — just a shared PIN.
+这个项目让两位家长可以直接用手机记录所有内容，无需注册账号，只需要一个共享的 11 位 PIN 码。
 
-## Screenshots
+## 截图
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="250" />
-  <img src="docs/screenshots/feed-timer.png" alt="Feed Timer" width="250" />
-  <img src="docs/screenshots/history.png" alt="History" width="250" />
+  <img src="docs/screenshots/dashboard.png" alt="首页" width="250" />
+  <img src="docs/screenshots/feed-timer.png" alt="喂养计时" width="250" />
+  <img src="docs/screenshots/history.png" alt="记录" width="250" />
 </p>
 
-## Features
+## 功能
 
-- Sleep — start/pause/resume/stop timer, duration tracking
-- Feeds — breast (timer with left/right side), formula (ml), expressed (ml)
-- Nappies — one-tap logging: wet, dirty, or both
-- Pump — timer with amount (ml) on stop
-- Growth — weight (kg/lbs) and height (cm/in) tracking
-- Daily Tasks — recurring to-dos with configurable frequency and start dates
-- Dashboard — time-since cards, active timers visible to both users, quick-add sheet
-- History — daily timeline, weekly summary stats
+- 睡眠：开始、暂停、继续和停止计时，并记录时长
+- 喂养：母乳（左右侧计时）、配方奶（毫升）和挤母乳（毫升）
+- 尿布：一键记录尿湿、便便或混合
+- 吸奶：计时并在结束时记录奶量（毫升）
+- 生长：记录体重（千克/磅）和身高（厘米/英寸）
+- 日常任务：支持自定义频率和开始日期的周期性待办
+- 首页：显示距上次记录的时间、双方可见的活动计时器，并提供快速记录面板
+- 记录：按天查看时间线，并查看每周汇总统计
 
-## Architecture
+## 架构
 
-### Client
+### 客户端
 
-React + Redux Toolkit + React Router SPA with an iOS-inspired design system (Tailwind CSS).
+使用 React、Redux Toolkit 和 React Router 构建单页应用，采用受 iOS 启发的设计系统（Tailwind CSS）。
 
-- UI and routes in `src/`
-- API client in `src/lib/api.ts`
+- 界面和路由位于 `src/`
+- API 客户端位于 `src/lib/api.ts`
 
 ### API
 
-Cloudflare Workers + Hono + D1 SQLite with layered architecture and manual dependency injection:
+使用 Cloudflare Workers、Hono 和 D1 SQLite，采用分层架构和手动依赖注入：
 
-- Routes: `worker/routes/` (HTTP handlers, Zod validation)
-- Use cases: `worker/usecases/` (business logic)
-- Repositories: `worker/repositories/` (interface + D1 implementations)
-- Timer logic: `worker/utils/timer.ts` (elapsed time with pause support)
+- 路由：`worker/routes/`（HTTP 处理与 Zod 校验）
+- 用例：`worker/usecases/`（业务逻辑）
+- 仓储：`worker/repositories/`（接口与 D1 实现）
+- 计时逻辑：`worker/utils/timer.ts`（支持暂停的已用时间计算）
 
-Timer state is server-authoritative — both users see active timers via dashboard polling.
+计时状态由服务端管理，双方通过首页轮询看到相同的活动计时器。
 
-## Development
-
-```bash
-make start             # Install deps, migrate, run dev server
-make can-release       # CI gate — lint + test
-make build             # Build for production
-```
-
-Run `make` to see all available targets.
-
-### Database
+## 开发
 
 ```bash
-make db                # Reset + migrate local
-make db/remote         # Migrate remote
+make start             # 安装依赖、执行迁移并启动开发服务器
+make can-release       # CI 检查：代码规范与测试
+make build             # 构建生产版本
 ```
 
-### Deployment
+运行 `make` 可查看所有可用目标。
+
+### 数据库
 
 ```bash
-make ship              # Typecheck, build, migrate remote, deploy
+make db                # 重置并迁移本地数据库
+make db/remote         # 迁移远程数据库
 ```
 
-## License
+### 部署
+
+```bash
+make ship              # 类型检查、构建、迁移远程数据库并部署
+```
+
+## 许可证
 
 [MIT License](LICENSE)

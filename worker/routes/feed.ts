@@ -17,7 +17,7 @@ feed.post("/breast/start", zValidator("json", breastStartSchema), async (c) => {
 
   const active = await repo.getActive();
   if (active) {
-    return c.json({ error: "A feed timer is already running" }, 409);
+    return c.json({ error: "喂养计时已在运行" }, 409);
   }
 
   const entry = await repo.createBreast(body.side);
@@ -52,9 +52,9 @@ feed.post("/:id/pause", async (c) => {
   const repo = createD1FeedRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status !== "active")
-    return c.json({ error: "Feed is not active" }, 400);
+    return c.json({ error: "喂养计时当前未运行" }, 400);
 
   const pauses: Pause[] = JSON.parse(entry.pauses);
   pauses.push({ paused_at: new Date().toISOString(), resumed_at: null });
@@ -70,9 +70,9 @@ feed.post("/:id/resume", async (c) => {
   const repo = createD1FeedRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status !== "paused")
-    return c.json({ error: "Feed is not paused" }, 400);
+    return c.json({ error: "喂养计时当前未暂停" }, 400);
 
   const pauses: Pause[] = JSON.parse(entry.pauses);
   const lastPause = pauses[pauses.length - 1];
@@ -96,9 +96,9 @@ feed.post("/:id/stop", zValidator("json", stopSchema), async (c) => {
   const repo = createD1FeedRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status === "completed")
-    return c.json({ error: "Feed already stopped" }, 400);
+    return c.json({ error: "喂养记录已停止" }, 400);
 
   const pauses: Pause[] = JSON.parse(entry.pauses);
   const lastPause = pauses[pauses.length - 1];
@@ -148,9 +148,9 @@ feed.put("/:id", zValidator("json", editSchema), async (c) => {
   const repo = createD1FeedRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status !== "completed")
-    return c.json({ error: "Can only edit completed entries" }, 400);
+    return c.json({ error: "只能编辑已完成的记录" }, 400);
 
   const isBreast = entry.type === "breast";
   const updates: Record<string, unknown> = {

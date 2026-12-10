@@ -51,7 +51,7 @@ describe("verifyPinUseCase", () => {
 
     const result = await verifyPinUseCase(
       { configRepository: configRepo, sessionRepository: sessionRepo },
-      { pin: "1234" },
+      { pin: "12345678901" },
     );
 
     expect(result.ok).toBe(true);
@@ -69,13 +69,13 @@ describe("verifyPinUseCase", () => {
     // First call sets the PIN
     await verifyPinUseCase(
       { configRepository: configRepo, sessionRepository: sessionRepo },
-      { pin: "5678" },
+      { pin: "56789012345" },
     );
 
     // Second call with same PIN
     const result = await verifyPinUseCase(
       { configRepository: configRepo, sessionRepository: sessionRepo },
-      { pin: "5678" },
+      { pin: "56789012345" },
     );
 
     expect(result.ok).toBe(true);
@@ -89,21 +89,39 @@ describe("verifyPinUseCase", () => {
     // Set PIN
     await verifyPinUseCase(
       { configRepository: configRepo, sessionRepository: sessionRepo },
-      { pin: "1234" },
+      { pin: "12345678901" },
     );
 
     // Wrong PIN
     const result = await verifyPinUseCase(
       { configRepository: configRepo, sessionRepository: sessionRepo },
-      { pin: "0000" },
+      { pin: "00000000000" },
     );
 
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.error.code).toBe("UNAUTHORIZED");
-      expect(result.error.message).toBe("Invalid PIN");
+      expect(result.error.message).toBe("PIN 码不正确");
     }
     // Should not have created a third session
     expect(sessionRepo.sessions).toHaveLength(1);
+  });
+
+  test("rejects PINs that are not exactly 11 digits", async () => {
+    const configRepo = createMemoryConfigRepo();
+    const sessionRepo = createMemorySessionRepo();
+
+    const result = await verifyPinUseCase(
+      { configRepository: configRepo, sessionRepository: sessionRepo },
+      { pin: "1234" },
+    );
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("VALIDATION_ERROR");
+      expect(result.error.message).toBe("PIN 码必须为 11 位数字");
+    }
+    expect(configRepo.store.has("pin_hash")).toBe(false);
+    expect(sessionRepo.sessions).toHaveLength(0);
   });
 });

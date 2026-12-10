@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "../store";
 import { verifyPin } from "../store/slices/authSlice";
 import { cn } from "../lib/utils";
 import { Delete } from "lucide-react";
+import { PIN_LENGTH } from "../../shared/constants";
 
 export default function PinEntry() {
   const [pin, setPin] = useState("");
@@ -12,11 +13,11 @@ export default function PinEntry() {
   const { isLoading, error } = useAppSelector((state) => state.auth);
 
   const handleDigit = (digit: string) => {
-    if (pin.length < 6) {
+    if (!isLoading && pin.length < PIN_LENGTH) {
       const newPin = pin + digit;
       setPin(newPin);
 
-      if (newPin.length >= 4) {
+      if (newPin.length === PIN_LENGTH) {
         handleSubmit(newPin);
       }
     }
@@ -39,20 +40,24 @@ export default function PinEntry() {
     <div className="min-h-dvh flex flex-col items-center justify-center bg-[var(--color-background)] px-4">
       <div className="w-full max-w-xs animate-fade-in">
         <h1 className="text-[28px] font-bold text-center text-[var(--color-text-primary)] mb-2">
-          Baby Tracker
+          宝宝记录
         </h1>
         <p className="text-[15px] text-center text-[var(--color-text-secondary)] mb-10">
-          Enter your PIN
+          请输入 {PIN_LENGTH} 位 PIN 码
         </p>
 
         {/* PIN dots */}
-        <div className="flex justify-center gap-4 mb-8" data-testid="pin-dots">
-          {[0, 1, 2, 3].map((i) => (
+        <div
+          className="grid grid-cols-6 justify-items-center gap-2 max-w-[180px] mx-auto mb-8"
+          data-testid="pin-dots"
+          aria-label={`PIN 码输入进度：${pin.length}/${PIN_LENGTH}`}
+        >
+          {Array.from({ length: PIN_LENGTH }, (_, i) => (
             <div
               key={i}
               data-filled={i < pin.length}
               className={cn(
-                "w-4 h-4 rounded-full transition-all duration-200",
+                "w-3 h-3 rounded-full transition-all duration-200",
                 i < pin.length
                   ? "bg-[var(--color-accent)] scale-110"
                   : "bg-[var(--color-border)]",
@@ -77,7 +82,7 @@ export default function PinEntry() {
                   <button
                     key="del"
                     onClick={handleDelete}
-                    aria-label="Delete"
+                    aria-label="删除"
                     disabled={isLoading || pin.length === 0}
                     className={cn(
                       "h-16 rounded-[var(--radius-lg)]",

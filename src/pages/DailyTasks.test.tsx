@@ -60,8 +60,8 @@ describe("DailyTasks", () => {
     });
     renderAppAsAuthenticated(<DailyTasks />);
 
-    expect(await screen.findByText("Due today")).toBeInTheDocument();
-    expect(screen.getByText("Done")).toBeInTheDocument();
+    expect(await screen.findByText("今日待办")).toBeInTheDocument();
+    expect(screen.getByText("已完成")).toBeInTheDocument();
     expect(screen.getByText("Vitamin D")).toBeInTheDocument();
     expect(screen.getByText("Tummy time")).toBeInTheDocument();
   });
@@ -70,9 +70,9 @@ describe("DailyTasks", () => {
     setupDailyTasksHandlers({ tasks: [] });
     renderAppAsAuthenticated(<DailyTasks />);
 
-    expect(await screen.findByText(/no tasks yet/i)).toBeInTheDocument();
+    expect(await screen.findByText("暂无任务")).toBeInTheDocument();
     expect(
-      screen.getByText(/tap add to create your first recurring task/i),
+      screen.getByText("点击“添加”创建第一个周期性任务"),
     ).toBeInTheDocument();
   });
 
@@ -84,7 +84,7 @@ describe("DailyTasks", () => {
     renderAppAsAuthenticated(<DailyTasks />);
 
     await user.click(
-      await screen.findByRole("button", { name: /complete vitamin d/i }),
+      await screen.findByRole("button", { name: "完成Vitamin D" }),
     );
 
     // The page refreshes after completing
@@ -106,7 +106,7 @@ describe("DailyTasks", () => {
     renderAppAsAuthenticated(<DailyTasks />);
 
     await user.click(
-      await screen.findByRole("button", { name: /uncomplete vitamin d/i }),
+      await screen.findByRole("button", { name: "取消完成Vitamin D" }),
     );
 
     expect(await screen.findByText("Vitamin D")).toBeInTheDocument();
@@ -117,11 +117,11 @@ describe("DailyTasks", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<DailyTasks />);
 
-    await user.click(await screen.findByText("Add"));
-    await user.type(await screen.findByLabelText(/task name/i), "Bath time");
-    await user.click(screen.getByRole("button", { name: /add task/i }));
+    await user.click(await screen.findByText("添加"));
+    await user.type(await screen.findByLabelText("任务名称"), "Bath time");
+    await user.click(screen.getByRole("button", { name: "添加任务" }));
 
-    expect(await screen.findByText(/task created/i)).toBeInTheDocument();
+    expect(await screen.findByText("任务已创建")).toBeInTheDocument();
   });
 
   test("opens edit modal when clicking a task", async () => {
@@ -133,7 +133,7 @@ describe("DailyTasks", () => {
 
     await user.click(await screen.findByText("Vitamin D"));
 
-    expect(await screen.findByText("Edit Task")).toBeInTheDocument();
+    expect(await screen.findByText("编辑任务")).toBeInTheDocument();
   });
 
   test("shows error toast when complete fails", async () => {
@@ -142,17 +142,17 @@ describe("DailyTasks", () => {
     });
     server.use(
       http.post(`${TEST_BASE_URL}/api/daily-tasks/:id/complete`, () => {
-        return HttpResponse.json({ error: "Complete failed" }, { status: 500 });
+        return HttpResponse.json({ error: "完成失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<DailyTasks />);
 
     await user.click(
-      await screen.findByRole("button", { name: /complete vitamin d/i }),
+      await screen.findByRole("button", { name: "完成Vitamin D" }),
     );
 
-    expect(await screen.findByText("Complete failed")).toBeInTheDocument();
+    expect(await screen.findByText("完成失败")).toBeInTheDocument();
   });
 
   test("shows upcoming tasks section", async () => {
@@ -170,7 +170,7 @@ describe("DailyTasks", () => {
     });
     renderAppAsAuthenticated(<DailyTasks />);
 
-    expect(await screen.findByText("Upcoming")).toBeInTheDocument();
+    expect(await screen.findByText("即将到期")).toBeInTheDocument();
     expect(screen.getByText("Weekly bath")).toBeInTheDocument();
   });
 
@@ -190,9 +190,9 @@ describe("DailyTasks", () => {
 
     await user.click(await screen.findByText("Vitamin D"));
 
-    expect(await screen.findByText("Edit Task")).toBeInTheDocument();
-    expect(screen.getByLabelText(/task name/i)).toHaveValue("Vitamin D");
-    expect(screen.getByLabelText(/frequency/i)).toHaveValue(1);
+    expect(await screen.findByText("编辑任务")).toBeInTheDocument();
+    expect(screen.getByLabelText("任务名称")).toHaveValue("Vitamin D");
+    expect(screen.getByLabelText("频率（天）")).toHaveValue(1);
   });
 
   test("keeps edit modal open when save fails", async () => {
@@ -201,19 +201,19 @@ describe("DailyTasks", () => {
     });
     server.use(
       http.put(`${TEST_BASE_URL}/api/daily-tasks/:id`, () => {
-        return HttpResponse.json({ error: "Update failed" }, { status: 500 });
+        return HttpResponse.json({ error: "更新失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<DailyTasks />);
 
     await user.click(await screen.findByText("Vitamin D"));
-    expect(await screen.findByText("Edit Task")).toBeInTheDocument();
+    expect(await screen.findByText("编辑任务")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText("Update failed")).toBeInTheDocument();
-    expect(screen.getByText("Edit Task")).toBeInTheDocument();
+    expect(await screen.findByText("更新失败")).toBeInTheDocument();
+    expect(screen.getByText("编辑任务")).toBeInTheDocument();
   });
 
   test("closes add modal without saving on close", async () => {
@@ -221,30 +221,30 @@ describe("DailyTasks", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<DailyTasks />);
 
-    await user.click(await screen.findByText("Add"));
-    expect(await screen.findByText("New Task")).toBeInTheDocument();
+    await user.click(await screen.findByText("添加"));
+    expect(await screen.findByText("新建任务")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByText("New Task")).not.toBeInTheDocument();
+    expect(screen.queryByText("新建任务")).not.toBeInTheDocument();
   });
 
   test("keeps add modal open when create fails", async () => {
     setupDailyTasksHandlers({ tasks: [] });
     server.use(
       http.post(`${TEST_BASE_URL}/api/daily-tasks`, () => {
-        return HttpResponse.json({ error: "Create failed" }, { status: 500 });
+        return HttpResponse.json({ error: "创建失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<DailyTasks />);
 
-    await user.click(await screen.findByText("Add"));
-    await user.type(await screen.findByLabelText(/task name/i), "Bath time");
-    await user.click(screen.getByRole("button", { name: /add task/i }));
+    await user.click(await screen.findByText("添加"));
+    await user.type(await screen.findByLabelText("任务名称"), "Bath time");
+    await user.click(screen.getByRole("button", { name: "添加任务" }));
 
-    expect(await screen.findByText("Create failed")).toBeInTheDocument();
-    expect(screen.getByText("New Task")).toBeInTheDocument();
+    expect(await screen.findByText("创建失败")).toBeInTheDocument();
+    expect(screen.getByText("新建任务")).toBeInTheDocument();
   });
 
   test("deletes task with double-tap confirmation", async () => {
@@ -255,19 +255,15 @@ describe("DailyTasks", () => {
     renderAppAsAuthenticated(<DailyTasks />);
 
     await user.click(await screen.findByText("Vitamin D"));
-    expect(await screen.findByText("Edit Task")).toBeInTheDocument();
+    expect(await screen.findByText("编辑任务")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(
-      await screen.findByText(/tap again to confirm delete/i),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    expect(await screen.findByText("再点一次确认删除")).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("button", { name: /tap again to confirm delete/i }),
-    );
+    await user.click(screen.getByRole("button", { name: "再点一次确认删除" }));
 
-    expect(await screen.findByText(/task deleted/i)).toBeInTheDocument();
-    expect(screen.queryByText("Edit Task")).not.toBeInTheDocument();
+    expect(await screen.findByText("任务已删除")).toBeInTheDocument();
+    expect(screen.queryByText("编辑任务")).not.toBeInTheDocument();
   });
 
   test("does not show empty state while loading", async () => {
@@ -275,9 +271,9 @@ describe("DailyTasks", () => {
     renderAppAsAuthenticated(<DailyTasks />);
 
     // Add button appears in header immediately
-    expect(await screen.findByText("Add")).toBeInTheDocument();
+    expect(await screen.findByText("添加")).toBeInTheDocument();
 
     // Empty state appears after loading
-    expect(await screen.findByText(/no tasks yet/i)).toBeInTheDocument();
+    expect(await screen.findByText("暂无任务")).toBeInTheDocument();
   });
 });

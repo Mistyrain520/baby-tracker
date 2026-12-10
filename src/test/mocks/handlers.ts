@@ -16,8 +16,8 @@ export const handlers = [
   // Auth
   http.post(`${BASE_URL}/api/auth/verify`, async ({ request }) => {
     const body = (await request.json()) as { pin: string };
-    if (body.pin === "0000") {
-      return HttpResponse.json({ error: "Invalid PIN" }, { status: 401 });
+    if (body.pin === "00000000000") {
+      return HttpResponse.json({ error: "PIN 码不正确" }, { status: 401 });
     }
     return HttpResponse.json({ data: { token: "test-token" } });
   }),

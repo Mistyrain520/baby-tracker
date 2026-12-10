@@ -29,7 +29,7 @@ describe("Sleep", () => {
     renderAppAsAuthenticated(<Sleep />);
 
     expect(
-      await screen.findByRole("button", { name: /start sleep/i }),
+      await screen.findByRole("button", { name: /开始睡眠/ }),
     ).toBeInTheDocument();
   });
 
@@ -38,11 +38,9 @@ describe("Sleep", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(
-      await screen.findByRole("button", { name: /start sleep/i }),
-    );
+    await user.click(await screen.findByRole("button", { name: /开始睡眠/ }));
 
-    expect(await screen.findByText(/sleep timer started/i)).toBeInTheDocument();
+    expect(await screen.findByText("已开始记录睡眠")).toBeInTheDocument();
   });
 
   test("shows active timer with pause/stop controls", async () => {
@@ -56,24 +54,25 @@ describe("Sleep", () => {
     });
     renderAppAsAuthenticated(<Sleep />);
 
-    expect(await screen.findByText(/sleeping/i)).toBeInTheDocument();
+    expect(await screen.findByText("睡眠中")).toBeInTheDocument();
   });
 
   test("shows error toast when start fails", async () => {
     setupSleepHandlers();
     server.use(
       http.post(`${TEST_BASE_URL}/api/sleep/start`, () => {
-        return HttpResponse.json({ error: "Already active" }, { status: 409 });
+        return HttpResponse.json(
+          { error: "睡眠计时已在运行" },
+          { status: 409 },
+        );
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(
-      await screen.findByRole("button", { name: /start sleep/i }),
-    );
+    await user.click(await screen.findByRole("button", { name: /开始睡眠/ }));
 
-    expect(await screen.findByText("Already active")).toBeInTheDocument();
+    expect(await screen.findByText("睡眠计时已在运行")).toBeInTheDocument();
   });
 
   test("shows recent completed entries", async () => {
@@ -85,17 +84,15 @@ describe("Sleep", () => {
     });
     renderAppAsAuthenticated(<Sleep />);
 
-    expect(await screen.findByText("2h 0m")).toBeInTheDocument();
-    expect(screen.getByText("1h 0m")).toBeInTheDocument();
+    expect(await screen.findByText("2小时")).toBeInTheDocument();
+    expect(screen.getByText("1小时")).toBeInTheDocument();
   });
 
   test("shows empty state when no entries", async () => {
     setupSleepHandlers({ entries: [] });
     renderAppAsAuthenticated(<Sleep />);
 
-    expect(
-      await screen.findByText(/no sleep entries yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无睡眠记录")).toBeInTheDocument();
   });
 
   test("opens edit modal when clicking an entry", async () => {
@@ -105,9 +102,9 @@ describe("Sleep", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(await screen.findByText("2h 0m"));
+    await user.click(await screen.findByText("2小时"));
 
-    expect(await screen.findByText("Edit Sleep")).toBeInTheDocument();
+    expect(await screen.findByText("编辑睡眠")).toBeInTheDocument();
   });
 
   test("shows error toast when stop fails", async () => {
@@ -121,15 +118,15 @@ describe("Sleep", () => {
     });
     server.use(
       http.post(`${TEST_BASE_URL}/api/sleep/:id/stop`, () => {
-        return HttpResponse.json({ error: "Stop failed" }, { status: 500 });
+        return HttpResponse.json({ error: "停止失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(await screen.findByRole("button", { name: /stop/i }));
+    await user.click(await screen.findByRole("button", { name: "停止" }));
 
-    expect(await screen.findByText("Stop failed")).toBeInTheDocument();
+    expect(await screen.findByText("停止失败")).toBeInTheDocument();
   });
 
   test("opens edit modal with prefilled data", async () => {
@@ -146,10 +143,10 @@ describe("Sleep", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(await screen.findByText("2h 0m"));
+    await user.click(await screen.findByText("2小时"));
 
-    expect(await screen.findByText("Edit Sleep")).toBeInTheDocument();
-    expect(screen.getByLabelText(/notes/i)).toHaveValue("Slept well");
+    expect(await screen.findByText("编辑睡眠")).toBeInTheDocument();
+    expect(screen.getByLabelText("备注")).toHaveValue("Slept well");
   });
 
   test("keeps edit modal open when save fails", async () => {
@@ -158,19 +155,19 @@ describe("Sleep", () => {
     });
     server.use(
       http.put(`${TEST_BASE_URL}/api/sleep/:id`, () => {
-        return HttpResponse.json({ error: "Update failed" }, { status: 500 });
+        return HttpResponse.json({ error: "更新失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(await screen.findByText("2h 0m"));
-    expect(await screen.findByText("Edit Sleep")).toBeInTheDocument();
+    await user.click(await screen.findByText("2小时"));
+    expect(await screen.findByText("编辑睡眠")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText("Update failed")).toBeInTheDocument();
-    expect(screen.getByText("Edit Sleep")).toBeInTheDocument();
+    expect(await screen.findByText("更新失败")).toBeInTheDocument();
+    expect(screen.getByText("编辑睡眠")).toBeInTheDocument();
   });
 
   test("closes edit modal without saving on close", async () => {
@@ -180,12 +177,12 @@ describe("Sleep", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(await screen.findByText("2h 0m"));
-    expect(await screen.findByText("Edit Sleep")).toBeInTheDocument();
+    await user.click(await screen.findByText("2小时"));
+    expect(await screen.findByText("编辑睡眠")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByText("Edit Sleep")).not.toBeInTheDocument();
+    expect(screen.queryByText("编辑睡眠")).not.toBeInTheDocument();
   });
 
   test("deletes entry with double-tap confirmation", async () => {
@@ -195,20 +192,16 @@ describe("Sleep", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(await screen.findByText("2h 0m"));
-    expect(await screen.findByText("Edit Sleep")).toBeInTheDocument();
+    await user.click(await screen.findByText("2小时"));
+    expect(await screen.findByText("编辑睡眠")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(
-      await screen.findByText(/tap again to confirm delete/i),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    expect(await screen.findByText("再点一次确认删除")).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("button", { name: /tap again to confirm delete/i }),
-    );
+    await user.click(screen.getByRole("button", { name: "再点一次确认删除" }));
 
-    expect(await screen.findByText(/sleep deleted/i)).toBeInTheDocument();
-    expect(screen.queryByText("Edit Sleep")).not.toBeInTheDocument();
+    expect(await screen.findByText("睡眠记录已删除")).toBeInTheDocument();
+    expect(screen.queryByText("编辑睡眠")).not.toBeInTheDocument();
   });
 
   test("shows error toast when delete fails", async () => {
@@ -217,23 +210,23 @@ describe("Sleep", () => {
     });
     server.use(
       http.delete(`${TEST_BASE_URL}/api/sleep/:id`, () => {
-        return HttpResponse.json({ error: "Delete failed" }, { status: 500 });
+        return HttpResponse.json({ error: "删除失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Sleep />);
 
-    await user.click(await screen.findByText("2h 0m"));
-    expect(await screen.findByText("Edit Sleep")).toBeInTheDocument();
+    await user.click(await screen.findByText("2小时"));
+    expect(await screen.findByText("编辑睡眠")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
+    await user.click(screen.getByRole("button", { name: "删除" }));
     await user.click(
       await screen.findByRole("button", {
-        name: /tap again to confirm delete/i,
+        name: "再点一次确认删除",
       }),
     );
 
-    expect(await screen.findByText("Delete failed")).toBeInTheDocument();
+    expect(await screen.findByText("删除失败")).toBeInTheDocument();
   });
 
   test("does not show empty state while loading", async () => {
@@ -242,12 +235,10 @@ describe("Sleep", () => {
 
     // Start button should appear (it doesn't depend on loading)
     expect(
-      await screen.findByRole("button", { name: /start sleep/i }),
+      await screen.findByRole("button", { name: /开始睡眠/ }),
     ).toBeInTheDocument();
 
     // Empty state should appear after loading completes
-    expect(
-      await screen.findByText(/no sleep entries yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无睡眠记录")).toBeInTheDocument();
   });
 });

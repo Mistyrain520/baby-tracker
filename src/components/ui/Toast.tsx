@@ -104,6 +104,7 @@ function ToastItem({
       <p className="flex-1 text-[14px] font-medium">{toast.message}</p>
       <button
         onClick={onDismiss}
+        aria-label="关闭提示"
         className="p-1 rounded-full hover:bg-white/20 transition-colors press-effect"
       >
         <X className="w-4 h-4" />

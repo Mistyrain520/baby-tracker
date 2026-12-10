@@ -10,13 +10,13 @@ interface TabItem {
 }
 
 const tabs: TabItem[] = [
-  { path: "/", label: "Home", icon: <Home className="w-6 h-6" /> },
-  { path: "/feed", label: "Feed", icon: <Baby className="w-6 h-6" /> },
-  { path: "/nappy", label: "Nappy", icon: <CloudRain className="w-6 h-6" /> },
-  { path: "/sleep", label: "Sleep", icon: <Moon className="w-6 h-6" /> },
+  { path: "/", label: "首页", icon: <Home className="w-6 h-6" /> },
+  { path: "/feed", label: "喂养", icon: <Baby className="w-6 h-6" /> },
+  { path: "/nappy", label: "尿布", icon: <CloudRain className="w-6 h-6" /> },
+  { path: "/sleep", label: "睡眠", icon: <Moon className="w-6 h-6" /> },
   {
     path: "/daily-tasks",
-    label: "Tasks",
+    label: "任务",
     icon: <ListChecks className="w-6 h-6" />,
   },
 ];

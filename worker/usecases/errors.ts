@@ -10,7 +10,7 @@ export type UseCaseError =
 export function notFound(entity: string, id?: number): UseCaseError {
   return {
     code: "NOT_FOUND",
-    message: id ? `${entity} ${id} not found` : `${entity} not found`,
+    message: id ? `未找到 ${entity}（ID：${id}）` : `未找到 ${entity}`,
   };
 }
 
@@ -18,7 +18,7 @@ export function validationError(message: string, field?: string): UseCaseError {
   return { code: "VALIDATION_ERROR", message, field };
 }
 
-export function unauthorized(message = "Unauthorized"): UseCaseError {
+export function unauthorized(message = "未登录或登录已失效"): UseCaseError {
   return { code: "UNAUTHORIZED", message };
 }
 
@@ -26,7 +26,7 @@ export function conflict(message: string): UseCaseError {
   return { code: "CONFLICT", message };
 }
 
-export function internalError(message = "Internal server error"): UseCaseError {
+export function internalError(message = "服务器内部错误"): UseCaseError {
   return { code: "INTERNAL_ERROR", message };
 }
 

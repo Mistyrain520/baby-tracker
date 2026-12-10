@@ -68,7 +68,7 @@ export async function requestJson<T = unknown>(
 
 export async function authenticateWithPin(
   env: Env,
-  pin = "1234",
+  pin = "12345678901",
 ): Promise<string> {
   const { body } = await requestJson<{ data: { token: string } }>(
     env,

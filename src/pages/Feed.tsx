@@ -22,6 +22,7 @@ import {
 import * as api from "../lib/api";
 import { Baby, Milk, Droplets } from "lucide-react";
 import { EditFeedModal } from "../components/EditEntryModals";
+import { breastSideLabel, feedTypeLabel, type FeedType } from "../lib/labels";
 
 interface FeedEntry {
   id: number;
@@ -37,7 +38,7 @@ interface FeedEntry {
   notes: string | null;
 }
 
-type Tab = "breast" | "formula" | "expressed";
+type Tab = FeedType;
 
 export default function Feed() {
   const location = useLocation();
@@ -91,7 +92,7 @@ export default function Feed() {
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", `Breast feed started (${side})`);
+      showToast("success", `已开始${breastSideLabel(side)}母乳喂养`);
       refresh();
     }
   };
@@ -115,7 +116,7 @@ export default function Feed() {
     const res = await api.stopFeed(active.id);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Breast feed recorded");
+      showToast("success", "已保存母乳喂养记录");
       refresh();
     }
   };
@@ -123,7 +124,7 @@ export default function Feed() {
   const handleLogAmount = async () => {
     const amount = parseInt(amountMl);
     if (!amount || amount <= 0) {
-      showToast("error", "Enter a valid amount");
+      showToast("error", "请输入有效奶量");
       return;
     }
 
@@ -134,7 +135,10 @@ export default function Feed() {
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", `${amountType} feed logged (${amount}ml)`);
+      showToast(
+        "success",
+        `${feedTypeLabel(amountType)}已记录（${amount} 毫升）`,
+      );
       setShowAmountModal(false);
       setAmountMl("");
       setNotes("");
@@ -160,14 +164,14 @@ export default function Feed() {
 
   return (
     <PageContainer>
-      <PageHeader title="Feed" subtitle="Track feeding sessions" />
+      <PageHeader title="喂养" subtitle="记录宝宝的喂养情况" />
 
       {/* Today's stats */}
       <Card padding="sm" className="mb-4">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-[14px] text-[var(--color-text-secondary)]">
-              Today: {todayFeeds.length} feeds
+              今日：{todayFeeds.length} 次喂养
             </p>
           </div>
           <p
@@ -183,8 +187,8 @@ export default function Feed() {
             )}
           >
             {hoursSinceLast !== null
-              ? `Last: ${formatTimeSince(lastCompleted.started_at)}`
-              : "No feeds yet"}
+              ? `上次：${formatTimeSince(lastCompleted.started_at)}`
+              : "暂无喂养记录"}
           </p>
         </div>
       </Card>
@@ -196,7 +200,7 @@ export default function Feed() {
             startedAt={active.started_at}
             pauses={JSON.parse(active.pauses)}
             status={active.status as "active" | "paused"}
-            label={`Breast feed (${active.side})`}
+            label={`母乳喂养（${breastSideLabel(active.side ?? "")}）`}
             onPause={handlePause}
             onResume={handleResume}
             onStop={handleStop}
@@ -217,7 +221,7 @@ export default function Feed() {
                 : "text-[var(--color-text-secondary)]",
             )}
           >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            {feedTypeLabel(tab)}
           </button>
         ))}
       </div>
@@ -226,14 +230,14 @@ export default function Feed() {
       {activeTab === "breast" && !active && (
         <div className="grid grid-cols-2 gap-3 mb-6">
           <Button size="lg" fullWidth onClick={() => handleStartBreast("left")}>
-            Left
+            左侧
           </Button>
           <Button
             size="lg"
             fullWidth
             onClick={() => handleStartBreast("right")}
           >
-            Right
+            右侧
           </Button>
         </div>
       )}
@@ -249,7 +253,7 @@ export default function Feed() {
           }}
         >
           <Milk className="w-5 h-5" />
-          Log Formula Feed
+          记录配方奶
         </Button>
       )}
 
@@ -264,19 +268,19 @@ export default function Feed() {
           }}
         >
           <Droplets className="w-5 h-5" />
-          Log Expressed Feed
+          记录挤母乳
         </Button>
       )}
 
       {/* Recent entries */}
       <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-3">
-        Recent
+        最近记录
       </h2>
 
       {filteredEntries.length === 0 && !isLoading ? (
         <EmptyState
           icon={<Baby className="w-6 h-6" />}
-          title={`No ${activeTab} feeds yet`}
+          title={`暂无${feedTypeLabel(activeTab)}记录`}
         />
       ) : (
         <div className="space-y-2">
@@ -302,7 +306,7 @@ export default function Feed() {
                       {entry.side && (
                         <span className="text-[var(--color-text-secondary)]">
                           {" "}
-                          ({entry.side})
+                          ({breastSideLabel(entry.side)})
                         </span>
                       )}
                     </p>
@@ -323,7 +327,7 @@ export default function Feed() {
                     {entry.duration_seconds
                       ? formatDuration(entry.duration_seconds)
                       : entry.amount_ml
-                        ? `${entry.amount_ml}ml`
+                        ? `${entry.amount_ml}毫升`
                         : "-"}
                   </span>
                 </div>
@@ -350,26 +354,26 @@ export default function Feed() {
       <Modal
         isOpen={showAmountModal}
         onClose={() => setShowAmountModal(false)}
-        title={`Log ${amountType} feed`}
+        title={`记录${feedTypeLabel(amountType)}`}
       >
         <div className="space-y-4">
           <Input
-            label="Amount (ml)"
+            label="奶量（毫升）"
             type="number"
             inputMode="numeric"
             value={amountMl}
             onChange={(e) => setAmountMl(e.target.value)}
-            placeholder="e.g. 120"
+            placeholder="例如 120"
             autoFocus
           />
           <Input
-            label="Notes (optional)"
+            label="备注（可选）"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Any notes..."
+            placeholder="可填写备注…"
           />
           <Button size="lg" fullWidth onClick={handleLogAmount}>
-            Log Feed
+            保存记录
           </Button>
         </div>
       </Modal>

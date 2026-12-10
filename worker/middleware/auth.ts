@@ -108,7 +108,7 @@ export async function verifyPin(pin: string, stored: string): Promise<boolean> {
 export const authMiddleware = createMiddleware<AppBindings>(async (c, next) => {
   const isValid = await getSessionFromRequest(c.req.raw, c.env);
   if (!isValid) {
-    return c.json({ error: "Unauthorized" }, 401);
+    return c.json({ error: "未登录或登录已失效" }, 401);
   }
   await next();
 });

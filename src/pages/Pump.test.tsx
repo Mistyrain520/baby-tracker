@@ -29,7 +29,7 @@ describe("Pump", () => {
     renderAppAsAuthenticated(<Pump />);
 
     expect(
-      await screen.findByRole("button", { name: /start pump/i }),
+      await screen.findByRole("button", { name: /开始吸奶/ }),
     ).toBeInTheDocument();
   });
 
@@ -38,11 +38,9 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(
-      await screen.findByRole("button", { name: /start pump/i }),
-    );
+    await user.click(await screen.findByRole("button", { name: /开始吸奶/ }));
 
-    expect(await screen.findByText(/pump timer started/i)).toBeInTheDocument();
+    expect(await screen.findByText("已开始记录吸奶")).toBeInTheDocument();
   });
 
   test("shows active timer with pause/stop controls", async () => {
@@ -56,7 +54,7 @@ describe("Pump", () => {
     });
     renderAppAsAuthenticated(<Pump />);
 
-    expect(await screen.findByText(/pumping/i)).toBeInTheDocument();
+    expect(await screen.findByText("吸奶中")).toBeInTheDocument();
   });
 
   test("opens stop modal with amount input on stop", async () => {
@@ -71,10 +69,10 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByRole("button", { name: /stop/i }));
+    await user.click(await screen.findByRole("button", { name: "停止" }));
 
-    expect(await screen.findByText("End Pump Session")).toBeInTheDocument();
-    expect(screen.getByLabelText(/amount/i)).toBeInTheDocument();
+    expect(await screen.findByText("结束吸奶")).toBeInTheDocument();
+    expect(screen.getByLabelText("吸出奶量（毫升）")).toBeInTheDocument();
   });
 
   test("saves pump session with amount", async () => {
@@ -89,31 +87,30 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByRole("button", { name: /stop/i }));
+    await user.click(await screen.findByRole("button", { name: "停止" }));
 
-    await user.type(await screen.findByLabelText(/amount/i), "80");
-    await user.click(screen.getByRole("button", { name: /save session/i }));
+    await user.type(await screen.findByLabelText("吸出奶量（毫升）"), "80");
+    await user.click(screen.getByRole("button", { name: "保存记录" }));
 
-    expect(
-      await screen.findByText(/pump session recorded/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("已保存吸奶记录")).toBeInTheDocument();
   });
 
   test("shows error toast when start fails", async () => {
     setupPumpHandlers();
     server.use(
       http.post(`${TEST_BASE_URL}/api/pump/start`, () => {
-        return HttpResponse.json({ error: "Already active" }, { status: 409 });
+        return HttpResponse.json(
+          { error: "吸奶计时已在运行" },
+          { status: 409 },
+        );
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(
-      await screen.findByRole("button", { name: /start pump/i }),
-    );
+    await user.click(await screen.findByRole("button", { name: /开始吸奶/ }));
 
-    expect(await screen.findByText("Already active")).toBeInTheDocument();
+    expect(await screen.findByText("吸奶计时已在运行")).toBeInTheDocument();
   });
 
   test("shows recent completed entries", async () => {
@@ -125,17 +122,15 @@ describe("Pump", () => {
     });
     renderAppAsAuthenticated(<Pump />);
 
-    expect(await screen.findByText("120ml")).toBeInTheDocument();
-    expect(screen.getByText("80ml")).toBeInTheDocument();
+    expect(await screen.findByText("120毫升")).toBeInTheDocument();
+    expect(screen.getByText("80毫升")).toBeInTheDocument();
   });
 
   test("shows empty state when no entries", async () => {
     setupPumpHandlers({ entries: [] });
     renderAppAsAuthenticated(<Pump />);
 
-    expect(
-      await screen.findByText(/no pump sessions yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无吸奶记录")).toBeInTheDocument();
   });
 
   test("opens edit modal when clicking an entry", async () => {
@@ -145,9 +140,9 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByText("120ml"));
+    await user.click(await screen.findByText("120毫升"));
 
-    expect(await screen.findByText("Edit Pump")).toBeInTheDocument();
+    expect(await screen.findByText("编辑吸奶")).toBeInTheDocument();
   });
 
   test("opens edit modal with prefilled data", async () => {
@@ -163,11 +158,11 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByText("90ml"));
+    await user.click(await screen.findByText("90毫升"));
 
-    expect(await screen.findByText("Edit Pump")).toBeInTheDocument();
-    expect(screen.getByLabelText(/amount/i)).toHaveValue(90);
-    expect(screen.getByLabelText(/notes/i)).toHaveValue("Morning pump");
+    expect(await screen.findByText("编辑吸奶")).toBeInTheDocument();
+    expect(screen.getByLabelText("奶量（毫升）")).toHaveValue(90);
+    expect(screen.getByLabelText("备注")).toHaveValue("Morning pump");
   });
 
   test("keeps edit modal open when save fails", async () => {
@@ -176,19 +171,19 @@ describe("Pump", () => {
     });
     server.use(
       http.put(`${TEST_BASE_URL}/api/pump/:id`, () => {
-        return HttpResponse.json({ error: "Update failed" }, { status: 500 });
+        return HttpResponse.json({ error: "更新失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByText("120ml"));
-    expect(await screen.findByText("Edit Pump")).toBeInTheDocument();
+    await user.click(await screen.findByText("120毫升"));
+    expect(await screen.findByText("编辑吸奶")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText("Update failed")).toBeInTheDocument();
-    expect(screen.getByText("Edit Pump")).toBeInTheDocument();
+    expect(await screen.findByText("更新失败")).toBeInTheDocument();
+    expect(screen.getByText("编辑吸奶")).toBeInTheDocument();
   });
 
   test("closes edit modal without saving on close", async () => {
@@ -198,12 +193,12 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByText("120ml"));
-    expect(await screen.findByText("Edit Pump")).toBeInTheDocument();
+    await user.click(await screen.findByText("120毫升"));
+    expect(await screen.findByText("编辑吸奶")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByText("Edit Pump")).not.toBeInTheDocument();
+    expect(screen.queryByText("编辑吸奶")).not.toBeInTheDocument();
   });
 
   test("closes stop modal on close", async () => {
@@ -218,12 +213,12 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByRole("button", { name: /stop/i }));
-    expect(await screen.findByText("End Pump Session")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "停止" }));
+    expect(await screen.findByText("结束吸奶")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByText("End Pump Session")).not.toBeInTheDocument();
+    expect(screen.queryByText("结束吸奶")).not.toBeInTheDocument();
   });
 
   test("deletes entry with double-tap confirmation", async () => {
@@ -233,20 +228,16 @@ describe("Pump", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Pump />);
 
-    await user.click(await screen.findByText("120ml"));
-    expect(await screen.findByText("Edit Pump")).toBeInTheDocument();
+    await user.click(await screen.findByText("120毫升"));
+    expect(await screen.findByText("编辑吸奶")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(
-      await screen.findByText(/tap again to confirm delete/i),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    expect(await screen.findByText("再点一次确认删除")).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("button", { name: /tap again to confirm delete/i }),
-    );
+    await user.click(screen.getByRole("button", { name: "再点一次确认删除" }));
 
-    expect(await screen.findByText(/pump deleted/i)).toBeInTheDocument();
-    expect(screen.queryByText("Edit Pump")).not.toBeInTheDocument();
+    expect(await screen.findByText("吸奶记录已删除")).toBeInTheDocument();
+    expect(screen.queryByText("编辑吸奶")).not.toBeInTheDocument();
   });
 
   test("does not show empty state while loading", async () => {
@@ -255,12 +246,10 @@ describe("Pump", () => {
 
     // Start button appears immediately
     expect(
-      await screen.findByRole("button", { name: /start pump/i }),
+      await screen.findByRole("button", { name: /开始吸奶/ }),
     ).toBeInTheDocument();
 
     // Empty state appears after loading
-    expect(
-      await screen.findByText(/no pump sessions yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无吸奶记录")).toBeInTheDocument();
   });
 });

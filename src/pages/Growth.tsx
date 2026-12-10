@@ -67,7 +67,7 @@ export default function Growth() {
     const heightMm = heightCm ? Math.round(parseFloat(heightCm) * 10) : null;
 
     if (!weightGrams && !heightMm) {
-      showToast("error", "Enter at least weight or height");
+      showToast("error", "请至少填写体重或身高");
       return;
     }
 
@@ -83,7 +83,7 @@ export default function Growth() {
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", "Growth entry logged");
+      showToast("success", "已保存生长记录");
       setWeightKg("");
       setHeightCm("");
       setNotes("");
@@ -94,13 +94,13 @@ export default function Growth() {
 
   return (
     <PageContainer>
-      <PageHeader title="Growth" subtitle="Track weight & height" />
+      <PageHeader title="生长" subtitle="记录宝宝的体重和身高" />
 
       {entries.length === 0 && !isLoading ? (
         <EmptyState
           icon={<Ruler className="w-6 h-6" />}
-          title="No growth entries yet"
-          description="Tap Add to log a measurement"
+          title="暂无生长记录"
+          description="点击“添加”记录一次测量"
         />
       ) : (
         <div className="space-y-3">
@@ -116,13 +116,13 @@ export default function Growth() {
                   {entry.weight_grams && (
                     <p className="text-[24px] font-bold text-[var(--color-accent)] leading-tight">
                       {gramsToKg(entry.weight_grams)}
-                      <span className="text-[15px] font-medium">kg</span>
+                      <span className="text-[15px] font-medium">千克</span>
                     </p>
                   )}
                   {entry.height_mm && (
                     <p className="text-[24px] font-bold text-[var(--color-purple)] leading-tight">
                       {mmToCm(entry.height_mm)}
-                      <span className="text-[15px] font-medium">cm</span>
+                      <span className="text-[15px] font-medium">厘米</span>
                     </p>
                   )}
                   <p className="text-[13px] text-[var(--color-text-secondary)]">
@@ -140,12 +140,12 @@ export default function Growth() {
                 <div className="text-right space-y-1 pt-1">
                   {entry.weight_grams && (
                     <p className="text-[14px] text-[var(--color-text-secondary)] tabular-nums">
-                      {gramsToLbs(entry.weight_grams)}lbs
+                      {gramsToLbs(entry.weight_grams)} 磅
                     </p>
                   )}
                   {entry.height_mm && (
                     <p className="text-[14px] text-[var(--color-text-secondary)] tabular-nums">
-                      {mmToInches(entry.height_mm)}in
+                      {mmToInches(entry.height_mm)} 英寸
                     </p>
                   )}
                 </div>
@@ -155,46 +155,46 @@ export default function Growth() {
         </div>
       )}
 
-      <FloatingActionButton onClick={() => setShowAdd(true)} label="Add" />
+      <FloatingActionButton onClick={() => setShowAdd(true)} label="添加" />
 
       {/* Add Modal */}
       <Modal
         isOpen={showAdd}
         onClose={() => setShowAdd(false)}
-        title="Log Measurement"
+        title="记录测量"
       >
         <div className="space-y-4">
           <Input
-            label="Weight (kg)"
+            label="体重（千克）"
             type="number"
             inputMode="decimal"
             value={weightKg}
             onChange={(e) => setWeightKg(e.target.value)}
-            placeholder="e.g. 4.30"
+            placeholder="例如 4.30"
             hint={
               weightKg
-                ? `${gramsToLbs(Math.round(parseFloat(weightKg) * 1000))} lbs`
+                ? `${gramsToLbs(Math.round(parseFloat(weightKg) * 1000))} 磅`
                 : undefined
             }
           />
           <Input
-            label="Height (cm)"
+            label="身高（厘米）"
             type="number"
             inputMode="decimal"
             value={heightCm}
             onChange={(e) => setHeightCm(e.target.value)}
-            placeholder="e.g. 52.5"
+            placeholder="例如 52.5"
             hint={
               heightCm
-                ? `${mmToInches(Math.round(parseFloat(heightCm) * 10))} inches`
+                ? `${mmToInches(Math.round(parseFloat(heightCm) * 10))} 英寸`
                 : undefined
             }
           />
           <Input
-            label="Notes"
+            label="备注"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Day 36 weigh-in, 25th percentile"
+            placeholder="例如：出生第 36 天体检"
           />
           <Button
             size="lg"
@@ -203,7 +203,7 @@ export default function Growth() {
             isLoading={saving}
             disabled={!weightKg && !heightCm}
           >
-            Save
+            保存
           </Button>
         </div>
       </Modal>

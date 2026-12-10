@@ -36,7 +36,7 @@ nappy.put("/:id", zValidator("json", editSchema), async (c) => {
   const repo = createD1NappyRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
 
   const updates: Record<string, unknown> = {};
   if (body.type !== undefined) updates.type = body.type;

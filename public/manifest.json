@@ -1,7 +1,7 @@
 {
-  "name": "Baby Tracker",
-  "short_name": "Baby Tracker",
-  "description": "Track baby sleep, feeds, and nappies",
+  "name": "宝宝记录",
+  "short_name": "宝宝记录",
+  "description": "记录宝宝的睡眠、喂养、尿布和生长情况",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f2f2f7",

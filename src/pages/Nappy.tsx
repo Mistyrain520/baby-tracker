@@ -10,6 +10,7 @@ import { cn, formatRelativeDay, formatTime, getToday } from "../lib/utils";
 import * as api from "../lib/api";
 import { CloudRain, Droplets } from "lucide-react";
 import { EditNappyModal } from "../components/EditEntryModals";
+import { nappyTypeLabel, type NappyType } from "../lib/labels";
 
 interface NappyEntry {
   id: number;
@@ -34,15 +35,12 @@ export default function Nappy() {
     refresh();
   }, [refresh]);
 
-  const handleLog = async (type: "wet" | "dirty" | "both") => {
+  const handleLog = async (type: NappyType) => {
     const res = await api.logNappy(type);
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast(
-        "success",
-        `${type.charAt(0).toUpperCase() + type.slice(1)} nappy logged`,
-      );
+      showToast("success", `${nappyTypeLabel(type)}尿布已记录`);
       refresh();
     }
   };
@@ -56,30 +54,28 @@ export default function Nappy() {
     wet: {
       color: "text-[var(--color-accent)]",
       bg: "bg-[var(--color-accent)]/10",
-      label: "Wet",
+      label: "尿湿",
     },
     dirty: {
       color: "text-[var(--color-warning)]",
       bg: "bg-[var(--color-warning)]/10",
-      label: "Dirty",
+      label: "便便",
     },
     both: {
       color: "text-[var(--color-danger)]",
       bg: "bg-[var(--color-danger)]/10",
-      label: "Both",
+      label: "混合",
     },
   };
 
   return (
     <PageContainer>
-      <PageHeader title="Nappy" subtitle="Track nappy changes" />
+      <PageHeader title="尿布" subtitle="记录宝宝的尿布更换" />
 
       {/* Today's count */}
       <Card padding="sm" className="mb-4">
         <div className="flex items-center justify-between">
-          <p className="text-[14px] text-[var(--color-text-secondary)]">
-            Today
-          </p>
+          <p className="text-[14px] text-[var(--color-text-secondary)]">今天</p>
           <p
             className={cn(
               "text-[17px] font-bold tabular-nums",
@@ -124,14 +120,14 @@ export default function Nappy() {
 
       {/* Recent entries */}
       <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-3">
-        Recent
+        最近记录
       </h2>
 
       {entries.length === 0 && !isLoading ? (
         <EmptyState
           icon={<CloudRain className="w-6 h-6" />}
-          title="No nappy entries yet"
-          description="Tap a button above to log a nappy"
+          title="暂无尿布记录"
+          description="点击上方按钮即可记录"
         />
       ) : (
         <div className="space-y-2">

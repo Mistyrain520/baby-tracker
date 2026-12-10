@@ -5,6 +5,12 @@ import { Button } from "./ui/Button";
 import { useToast } from "./ui/Toast";
 import { cn } from "../lib/utils";
 import * as api from "../lib/api";
+import {
+  breastSideLabel,
+  nappyTypeLabel,
+  type BreastSide,
+  type NappyType,
+} from "../lib/labels";
 
 function gramsToKg(g: number): string {
   return (g / 1000).toFixed(2);
@@ -54,7 +60,7 @@ function DeleteButton({ onDelete }: { onDelete: () => Promise<void> }) {
 
   return (
     <Button variant="danger" fullWidth onClick={handleClick}>
-      {confirming ? "Tap again to confirm delete" : "Delete"}
+      {confirming ? "再点一次确认删除" : "删除"}
     </Button>
   );
 }
@@ -106,7 +112,7 @@ export function EditSleepModal({
     setSaving(false);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Sleep updated");
+      showToast("success", "睡眠记录已更新");
       onSaved();
     }
   };
@@ -116,34 +122,34 @@ export function EditSleepModal({
     const res = await api.deleteSleep(entry.id);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Sleep deleted");
+      showToast("success", "睡眠记录已删除");
       onDeleted();
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Sleep">
+    <Modal isOpen={isOpen} onClose={onClose} title="编辑睡眠">
       <div className="space-y-4">
         <Input
-          label="Started"
+          label="开始时间"
           type="datetime-local"
           value={startedAt}
           onChange={(e) => setStartedAt(e.target.value)}
         />
         <Input
-          label="Ended"
+          label="结束时间"
           type="datetime-local"
           value={endedAt}
           onChange={(e) => setEndedAt(e.target.value)}
         />
         <Input
-          label="Notes"
+          label="备注"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Any notes..."
+          placeholder="可填写备注…"
         />
         <Button size="lg" fullWidth onClick={handleSave} isLoading={saving}>
-          Save
+          保存
         </Button>
         <DeleteButton onDelete={handleDelete} />
       </div>
@@ -179,7 +185,7 @@ export function EditFeedModal({
 }: EditFeedModalProps) {
   const [startedAt, setStartedAt] = useState("");
   const [endedAt, setEndedAt] = useState("");
-  const [side, setSide] = useState<"left" | "right">("left");
+  const [side, setSide] = useState<BreastSide>("left");
   const [amountMl, setAmountMl] = useState("");
   const [notes, setNotes] = useState("");
   const [isTracked, setIsTracked] = useState(true);
@@ -190,7 +196,7 @@ export function EditFeedModal({
     if (entry) {
       setStartedAt(toDatetimeLocal(entry.started_at));
       setEndedAt(entry.ended_at ? toDatetimeLocal(entry.ended_at) : "");
-      setSide((entry.side as "left" | "right") ?? "left");
+      setSide((entry.side as BreastSide) ?? "left");
       setAmountMl(entry.amount_ml ? String(entry.amount_ml) : "");
       setIsTracked(entry.is_tracked);
       setNotes(entry.notes ?? "");
@@ -218,7 +224,7 @@ export function EditFeedModal({
     setSaving(false);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Feed updated");
+      showToast("success", "喂养记录已更新");
       onSaved();
     }
   };
@@ -228,16 +234,16 @@ export function EditFeedModal({
     const res = await api.deleteFeed(entry.id);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Feed deleted");
+      showToast("success", "喂养记录已删除");
       onDeleted();
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Feed">
+    <Modal isOpen={isOpen} onClose={onClose} title="编辑喂养">
       <div className="space-y-4">
         <Input
-          label="Started"
+          label="开始时间"
           type="datetime-local"
           value={startedAt}
           onChange={(e) => setStartedAt(e.target.value)}
@@ -245,14 +251,14 @@ export function EditFeedModal({
         {isBreast && (
           <>
             <Input
-              label="Ended"
+              label="结束时间"
               type="datetime-local"
               value={endedAt}
               onChange={(e) => setEndedAt(e.target.value)}
             />
             <div className="space-y-1.5">
               <label className="block text-[13px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wide">
-                Side
+                侧别
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {(["left", "right"] as const).map((s) => (
@@ -266,7 +272,7 @@ export function EditFeedModal({
                         : "bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]",
                     )}
                   >
-                    {s.charAt(0).toUpperCase() + s.slice(1)}
+                    {breastSideLabel(s)}
                   </button>
                 ))}
               </div>
@@ -275,21 +281,22 @@ export function EditFeedModal({
         )}
         {!isBreast && (
           <Input
-            label="Amount (ml)"
+            label="奶量（毫升）"
             type="number"
             inputMode="numeric"
             value={amountMl}
             onChange={(e) => setAmountMl(e.target.value)}
-            placeholder="e.g. 120"
+            placeholder="例如 120"
           />
         )}
         <div className="flex items-center justify-between">
           <label className="text-[13px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wide">
-            Tracked feed
+            计入统计
           </label>
           <button
             type="button"
             role="switch"
+            aria-label="计入统计"
             aria-checked={isTracked}
             onClick={() => setIsTracked(!isTracked)}
             className={cn(
@@ -308,13 +315,13 @@ export function EditFeedModal({
           </button>
         </div>
         <Input
-          label="Notes"
+          label="备注"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Any notes..."
+          placeholder="可填写备注…"
         />
         <Button size="lg" fullWidth onClick={handleSave} isLoading={saving}>
-          Save
+          保存
         </Button>
         <DeleteButton onDelete={handleDelete} />
       </div>
@@ -344,7 +351,7 @@ export function EditNappyModal({
   onSaved,
   onDeleted,
 }: EditNappyModalProps) {
-  const [type, setType] = useState<"wet" | "dirty" | "both">("wet");
+  const [type, setType] = useState<NappyType>("wet");
   const [occurredAt, setOccurredAt] = useState("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -352,7 +359,7 @@ export function EditNappyModal({
 
   useEffect(() => {
     if (entry) {
-      setType(entry.type as "wet" | "dirty" | "both");
+      setType(entry.type as NappyType);
       setOccurredAt(toDatetimeLocal(entry.occurred_at));
       setNotes(entry.notes ?? "");
     }
@@ -362,17 +369,17 @@ export function EditNappyModal({
     wet: {
       color: "text-[var(--color-accent)]",
       bg: "bg-[var(--color-accent)]",
-      label: "Wet",
+      label: "尿湿",
     },
     dirty: {
       color: "text-[var(--color-warning)]",
       bg: "bg-[var(--color-warning)]",
-      label: "Dirty",
+      label: "便便",
     },
     both: {
       color: "text-[var(--color-danger)]",
       bg: "bg-[var(--color-danger)]",
-      label: "Both",
+      label: "混合",
     },
   };
 
@@ -387,7 +394,7 @@ export function EditNappyModal({
     setSaving(false);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Nappy updated");
+      showToast("success", "尿布记录已更新");
       onSaved();
     }
   };
@@ -397,17 +404,17 @@ export function EditNappyModal({
     const res = await api.deleteNappy(entry.id);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Nappy deleted");
+      showToast("success", "尿布记录已删除");
       onDeleted();
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Nappy">
+    <Modal isOpen={isOpen} onClose={onClose} title="编辑尿布">
       <div className="space-y-4">
         <div className="space-y-1.5">
           <label className="block text-[13px] font-medium text-[var(--color-text-secondary)] uppercase tracking-wide">
-            Type
+            类型
           </label>
           <div className="grid grid-cols-3 gap-2">
             {(["wet", "dirty", "both"] as const).map((t) => {
@@ -423,26 +430,26 @@ export function EditNappyModal({
                       : "bg-[var(--color-surface-secondary)] text-[var(--color-text-secondary)]",
                   )}
                 >
-                  {config.label}
+                  {nappyTypeLabel(t)}
                 </button>
               );
             })}
           </div>
         </div>
         <Input
-          label="Time"
+          label="时间"
           type="datetime-local"
           value={occurredAt}
           onChange={(e) => setOccurredAt(e.target.value)}
         />
         <Input
-          label="Notes"
+          label="备注"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Any notes..."
+          placeholder="可填写备注…"
         />
         <Button size="lg" fullWidth onClick={handleSave} isLoading={saving}>
-          Save
+          保存
         </Button>
         <DeleteButton onDelete={handleDelete} />
       </div>
@@ -503,7 +510,7 @@ export function EditPumpModal({
     setSaving(false);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Pump updated");
+      showToast("success", "吸奶记录已更新");
       onSaved();
     }
   };
@@ -513,42 +520,42 @@ export function EditPumpModal({
     const res = await api.deletePump(entry.id);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Pump deleted");
+      showToast("success", "吸奶记录已删除");
       onDeleted();
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Pump">
+    <Modal isOpen={isOpen} onClose={onClose} title="编辑吸奶">
       <div className="space-y-4">
         <Input
-          label="Started"
+          label="开始时间"
           type="datetime-local"
           value={startedAt}
           onChange={(e) => setStartedAt(e.target.value)}
         />
         <Input
-          label="Ended"
+          label="结束时间"
           type="datetime-local"
           value={endedAt}
           onChange={(e) => setEndedAt(e.target.value)}
         />
         <Input
-          label="Amount (ml)"
+          label="奶量（毫升）"
           type="number"
           inputMode="numeric"
           value={amountMl}
           onChange={(e) => setAmountMl(e.target.value)}
-          placeholder="e.g. 60"
+          placeholder="例如 60"
         />
         <Input
-          label="Notes"
+          label="备注"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Any notes..."
+          placeholder="可填写备注…"
         />
         <Button size="lg" fullWidth onClick={handleSave} isLoading={saving}>
-          Save
+          保存
         </Button>
         <DeleteButton onDelete={handleDelete} />
       </div>
@@ -604,7 +611,7 @@ export function EditGrowthModal({
     const heightMm = heightCm ? Math.round(parseFloat(heightCm) * 10) : null;
 
     if (!weightGrams && !heightMm) {
-      showToast("error", "Enter at least weight or height");
+      showToast("error", "请至少填写体重或身高");
       setSaving(false);
       return;
     }
@@ -618,7 +625,7 @@ export function EditGrowthModal({
     setSaving(false);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Growth entry updated");
+      showToast("success", "生长记录已更新");
       onSaved();
     }
   };
@@ -628,54 +635,54 @@ export function EditGrowthModal({
     const res = await api.deleteGrowth(entry.id);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Growth entry deleted");
+      showToast("success", "生长记录已删除");
       onDeleted();
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Edit Growth">
+    <Modal isOpen={isOpen} onClose={onClose} title="编辑生长记录">
       <div className="space-y-4">
         <Input
-          label="Weight (kg)"
+          label="体重（千克）"
           type="number"
           inputMode="decimal"
           value={weightKg}
           onChange={(e) => setWeightKg(e.target.value)}
-          placeholder="e.g. 4.30"
+          placeholder="例如 4.30"
           hint={
             weightKg
-              ? `${gramsToLbs(Math.round(parseFloat(weightKg) * 1000))} lbs`
+              ? `${gramsToLbs(Math.round(parseFloat(weightKg) * 1000))} 磅`
               : undefined
           }
         />
         <Input
-          label="Height (cm)"
+          label="身高（厘米）"
           type="number"
           inputMode="decimal"
           value={heightCm}
           onChange={(e) => setHeightCm(e.target.value)}
-          placeholder="e.g. 52.5"
+          placeholder="例如 52.5"
           hint={
             heightCm
-              ? `${mmToInches(Math.round(parseFloat(heightCm) * 10))} inches`
+              ? `${mmToInches(Math.round(parseFloat(heightCm) * 10))} 英寸`
               : undefined
           }
         />
         <Input
-          label="Date"
+          label="日期"
           type="datetime-local"
           value={measuredAt}
           onChange={(e) => setMeasuredAt(e.target.value)}
         />
         <Input
-          label="Notes"
+          label="备注"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Any notes..."
+          placeholder="可填写备注…"
         />
         <Button size="lg" fullWidth onClick={handleSave} isLoading={saving}>
-          Save
+          保存
         </Button>
         <DeleteButton onDelete={handleDelete} />
       </div>

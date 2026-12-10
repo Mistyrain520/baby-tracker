@@ -28,17 +28,15 @@ describe("History", () => {
     setupHistoryHandlers();
     renderAppAsAuthenticated(<History />);
 
-    expect(await screen.findByText("Today")).toBeInTheDocument();
+    expect(await screen.findByText("今天")).toBeInTheDocument();
   });
 
   test("shows empty state when no events", async () => {
     setupHistoryHandlers({ events: [] });
     renderAppAsAuthenticated(<History />);
 
-    expect(await screen.findByText("No events")).toBeInTheDocument();
-    expect(
-      screen.getByText("Nothing recorded for this day"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无记录")).toBeInTheDocument();
+    expect(screen.getByText("当天还没有任何记录")).toBeInTheDocument();
   });
 
   test("navigates to previous day", async () => {
@@ -46,21 +44,21 @@ describe("History", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<History />);
 
-    expect(await screen.findByText("Today")).toBeInTheDocument();
+    expect(await screen.findByText("今天")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /previous day/i }));
+    await user.click(screen.getByRole("button", { name: "前一天" }));
 
     // Should no longer show "Today"
-    expect(screen.queryByText("Today")).not.toBeInTheDocument();
+    expect(screen.queryByText("今天")).not.toBeInTheDocument();
   });
 
   test("disables forward navigation on today", async () => {
     setupHistoryHandlers();
     renderAppAsAuthenticated(<History />);
 
-    expect(await screen.findByText("Today")).toBeInTheDocument();
+    expect(await screen.findByText("今天")).toBeInTheDocument();
 
-    expect(screen.getByRole("button", { name: /next day/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "后一天" })).toBeDisabled();
   });
 
   test("shows events with correct type icons and details", async () => {
@@ -95,12 +93,12 @@ describe("History", () => {
     });
     renderAppAsAuthenticated(<History />);
 
-    expect(await screen.findByText("Sleep")).toBeInTheDocument();
-    expect(screen.getByText("Feed")).toBeInTheDocument();
-    expect(screen.getByText("Nappy")).toBeInTheDocument();
-    expect(screen.getByText("2h 0m")).toBeInTheDocument();
-    expect(screen.getByText(/breast \(left\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/wet/i)).toBeInTheDocument();
+    expect(await screen.findByText("睡眠")).toBeInTheDocument();
+    expect(screen.getByText("喂养")).toBeInTheDocument();
+    expect(screen.getByText("尿布")).toBeInTheDocument();
+    expect(screen.getByText("2小时")).toBeInTheDocument();
+    expect(screen.getByText(/母乳（左侧）/)).toBeInTheDocument();
+    expect(screen.getByText("尿湿")).toBeInTheDocument();
   });
 
   test("opens edit modal when clicking an event", async () => {
@@ -123,9 +121,9 @@ describe("History", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<History />);
 
-    await user.click(await screen.findByText("Sleep"));
+    await user.click(await screen.findByText("睡眠"));
 
-    expect(await screen.findByText("Edit Sleep")).toBeInTheDocument();
+    expect(await screen.findByText("编辑睡眠")).toBeInTheDocument();
   });
 
   test("does not show empty state while loading", async () => {
@@ -133,9 +131,9 @@ describe("History", () => {
     renderAppAsAuthenticated(<History />);
 
     // Date navigation appears immediately
-    expect(await screen.findByText("Today")).toBeInTheDocument();
+    expect(await screen.findByText("今天")).toBeInTheDocument();
 
     // Empty state appears after loading
-    expect(await screen.findByText("No events")).toBeInTheDocument();
+    expect(await screen.findByText("暂无记录")).toBeInTheDocument();
   });
 });

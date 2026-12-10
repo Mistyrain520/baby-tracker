@@ -84,7 +84,7 @@ export function TimerDisplay({
           {status === "active" && onPause && (
             <button
               onClick={onPause}
-              aria-label="Pause"
+              aria-label="暂停"
               className={cn(
                 "flex items-center justify-center",
                 "w-14 h-14 rounded-full",
@@ -99,7 +99,7 @@ export function TimerDisplay({
           {status === "paused" && onResume && (
             <button
               onClick={onResume}
-              aria-label="Resume"
+              aria-label="继续"
               className={cn(
                 "flex items-center justify-center",
                 "w-14 h-14 rounded-full",
@@ -114,7 +114,7 @@ export function TimerDisplay({
           {onStop && (
             <button
               onClick={onStop}
-              aria-label="Stop"
+              aria-label="停止"
               className={cn(
                 "flex items-center justify-center",
                 "w-14 h-14 rounded-full",
@@ -130,7 +130,7 @@ export function TimerDisplay({
       )}
       {status === "paused" && (
         <p className="text-[13px] text-[var(--color-warning)] font-medium">
-          Paused
+          已暂停
         </p>
       )}
     </div>

@@ -14,7 +14,7 @@ const createSchema = z
     notes: z.string().optional(),
   })
   .refine((data) => data.weight_grams || data.height_mm, {
-    message: "At least one of weight_grams or height_mm is required",
+    message: "请至少填写体重或身高",
   });
 
 growth.post("/", zValidator("json", createSchema), async (c) => {
@@ -48,7 +48,7 @@ growth.put("/:id", zValidator("json", editSchema), async (c) => {
   const repo = createD1GrowthRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
 
   const updates: Record<string, unknown> = {};
   if (body.weight_grams !== undefined) updates.weight_grams = body.weight_grams;

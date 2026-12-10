@@ -12,7 +12,7 @@ sleep.post("/start", async (c) => {
 
   const active = await repo.getActive();
   if (active) {
-    return c.json({ error: "A sleep timer is already running" }, 409);
+    return c.json({ error: "睡眠计时已在运行" }, 409);
   }
 
   const entry = await repo.create();
@@ -24,9 +24,9 @@ sleep.post("/:id/pause", async (c) => {
   const repo = createD1SleepRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status !== "active")
-    return c.json({ error: "Timer is not active" }, 400);
+    return c.json({ error: "计时器当前未运行" }, 400);
 
   const pauses: Pause[] = JSON.parse(entry.pauses);
   pauses.push({ paused_at: new Date().toISOString(), resumed_at: null });
@@ -42,9 +42,9 @@ sleep.post("/:id/resume", async (c) => {
   const repo = createD1SleepRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status !== "paused")
-    return c.json({ error: "Timer is not paused" }, 400);
+    return c.json({ error: "计时器当前未暂停" }, 400);
 
   const pauses: Pause[] = JSON.parse(entry.pauses);
   const lastPause = pauses[pauses.length - 1];
@@ -68,9 +68,9 @@ sleep.post("/:id/stop", zValidator("json", stopSchema), async (c) => {
   const repo = createD1SleepRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status === "completed")
-    return c.json({ error: "Timer already stopped" }, 400);
+    return c.json({ error: "计时器已停止" }, 400);
 
   const pauses: Pause[] = JSON.parse(entry.pauses);
   // Close any open pause
@@ -118,9 +118,9 @@ sleep.put("/:id", zValidator("json", editSchema), async (c) => {
   const repo = createD1SleepRepository(c.env);
 
   const entry = await repo.getById(id);
-  if (!entry) return c.json({ error: "Not found" }, 404);
+  if (!entry) return c.json({ error: "未找到记录" }, 404);
   if (entry.status !== "completed")
-    return c.json({ error: "Can only edit completed entries" }, 400);
+    return c.json({ error: "只能编辑已完成的记录" }, 400);
 
   const updates: Record<string, unknown> = {};
   if (body.started_at !== undefined) updates.started_at = body.started_at;

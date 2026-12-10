@@ -43,14 +43,13 @@ async function fetchApi<T>(
 
     if (!response.ok) {
       return {
-        error:
-          typeof data.error === "string" ? data.error : "An error occurred",
+        error: typeof data.error === "string" ? data.error : "发生错误，请重试",
       };
     }
 
     return data;
   } catch {
-    return { error: "Network error. Please try again." };
+    return { error: "网络错误，请重试" };
   }
 }
 

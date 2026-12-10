@@ -76,7 +76,7 @@ export function Modal({
             </h2>
             <button
               onClick={onClose}
-              aria-label="Close"
+              aria-label="关闭"
               className={cn(
                 "w-8 h-8 flex items-center justify-center",
                 "rounded-full",

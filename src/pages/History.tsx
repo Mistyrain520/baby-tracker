@@ -29,6 +29,12 @@ import {
   EditPumpModal,
 } from "../components/EditEntryModals";
 import type { ComponentProps } from "react";
+import {
+  breastSideLabel,
+  feedTypeLabel,
+  nappyTypeLabel,
+  timerStatusLabel,
+} from "../lib/labels";
 
 type EditSleepModal_Entry = NonNullable<
   ComponentProps<typeof EditSleepModal>["entry"]
@@ -82,25 +88,25 @@ export default function History() {
       icon: <Moon className="w-4 h-4" />,
       color: "text-[var(--color-purple)]",
       bg: "bg-[var(--color-purple)]/10",
-      label: "Sleep",
+      label: "睡眠",
     },
     feed: {
       icon: <Baby className="w-4 h-4" />,
       color: "text-[var(--color-accent)]",
       bg: "bg-[var(--color-accent)]/10",
-      label: "Feed",
+      label: "喂养",
     },
     nappy: {
       icon: <CloudRain className="w-4 h-4" />,
       color: "text-[var(--color-success)]",
       bg: "bg-[var(--color-success)]/10",
-      label: "Nappy",
+      label: "尿布",
     },
     pump: {
       icon: <Droplets className="w-4 h-4" />,
       color: "text-[var(--color-warning)]",
       bg: "bg-[var(--color-warning)]/10",
-      label: "Pump",
+      label: "吸奶",
     },
   };
 
@@ -108,49 +114,50 @@ export default function History() {
     const e = event.entry;
     if (event.type === "sleep") {
       const dur = e.duration_seconds as number | null;
-      return dur ? formatDuration(dur) : (e.status as string) || "";
+      return dur
+        ? formatDuration(dur)
+        : timerStatusLabel((e.status as string) || "");
     }
     if (event.type === "feed") {
       const feedType = e.type as string;
       if (feedType === "breast") {
         const side = e.side as string;
         const dur = e.duration_seconds as number | null;
-        return `Breast (${side})${dur ? ` - ${formatDuration(dur)}` : ""}`;
+        return `母乳（${breastSideLabel(side)}）${dur ? ` · ${formatDuration(dur)}` : ""}`;
       }
       const ml = e.amount_ml as number | null;
-      return `${feedType.charAt(0).toUpperCase() + feedType.slice(1)}${ml ? ` - ${ml}ml` : ""}`;
+      return `${feedTypeLabel(feedType)}${ml ? ` · ${ml}毫升` : ""}`;
     }
     if (event.type === "nappy") {
-      const nappyType = e.type as string;
-      return nappyType.charAt(0).toUpperCase() + nappyType.slice(1);
+      return nappyTypeLabel(e.type as string);
     }
     if (event.type === "pump") {
       const ml = e.amount_ml as number | null;
       const dur = e.duration_seconds as number | null;
       const parts = [];
-      if (ml) parts.push(`${ml}ml`);
+      if (ml) parts.push(`${ml}毫升`);
       if (dur) parts.push(formatDuration(dur));
-      return parts.join(" - ") || (e.status as string) || "";
+      return parts.join(" · ") || timerStatusLabel((e.status as string) || "");
     }
     return "";
   };
 
   return (
     <PageContainer>
-      <PageHeader title="History" />
+      <PageHeader title="记录" />
 
       {/* Date Navigation */}
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => changeDate(-1)}
-          aria-label="Previous day"
+          aria-label="前一天"
           className="p-2 rounded-[var(--radius-md)] hover:bg-[var(--color-surface-secondary)] press-effect"
         >
           <ChevronLeft className="w-5 h-5 text-[var(--color-text-secondary)]" />
         </button>
         <div className="text-center">
           <p className="text-[17px] font-semibold text-[var(--color-text-primary)]">
-            {isToday ? "Today" : formatDate(date)}
+            {isToday ? "今天" : formatDate(date)}
           </p>
           {!isToday && (
             <p className="text-[13px] text-[var(--color-text-secondary)]">
@@ -160,7 +167,7 @@ export default function History() {
         </div>
         <button
           onClick={() => changeDate(1)}
-          aria-label="Next day"
+          aria-label="后一天"
           disabled={isToday}
           className={cn(
             "p-2 rounded-[var(--radius-md)] hover:bg-[var(--color-surface-secondary)] press-effect",
@@ -175,8 +182,8 @@ export default function History() {
       {events.length === 0 && !isLoading ? (
         <EmptyState
           icon={<Clock className="w-6 h-6" />}
-          title="No events"
-          description="Nothing recorded for this day"
+          title="暂无记录"
+          description="当天还没有任何记录"
         />
       ) : (
         <div className="space-y-2">

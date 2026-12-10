@@ -59,7 +59,7 @@ export default function Pump() {
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", "Pump timer started");
+      showToast("success", "已开始记录吸奶");
       refresh();
     }
   };
@@ -89,7 +89,7 @@ export default function Pump() {
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", "Pump session recorded");
+      showToast("success", "已保存吸奶记录");
       setShowStopModal(false);
       setAmountMl("");
       setNotes("");
@@ -99,7 +99,7 @@ export default function Pump() {
 
   return (
     <PageContainer>
-      <PageHeader title="Pump" subtitle="Track expressing sessions" />
+      <PageHeader title="吸奶" subtitle="记录吸奶时段和奶量" />
 
       {active ? (
         <Card variant="elevated" padding="lg" className="mb-6">
@@ -107,7 +107,7 @@ export default function Pump() {
             startedAt={active.started_at}
             pauses={JSON.parse(active.pauses)}
             status={active.status as "active" | "paused"}
-            label="Pumping"
+            label="吸奶中"
             onPause={handlePause}
             onResume={handleResume}
             onStop={handleStopClick}
@@ -116,19 +116,19 @@ export default function Pump() {
       ) : (
         <Button size="lg" fullWidth onClick={handleStart} className="mb-6">
           <Play className="w-5 h-5" />
-          Start Pump
+          开始吸奶
         </Button>
       )}
 
       <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-3">
-        Recent
+        最近记录
       </h2>
 
       {entries.length === 0 && !isLoading ? (
         <EmptyState
           icon={<Droplets className="w-6 h-6" />}
-          title="No pump sessions yet"
-          description="Start tracking expressing sessions"
+          title="暂无吸奶记录"
+          description="开始吸奶后，记录会显示在这里"
         />
       ) : (
         <div className="space-y-2">
@@ -159,7 +159,7 @@ export default function Pump() {
                 <div className="text-right">
                   {entry.amount_ml && (
                     <span className="text-[15px] font-semibold text-[var(--color-accent)] tabular-nums">
-                      {entry.amount_ml}ml
+                      {entry.amount_ml}毫升
                     </span>
                   )}
                   {entry.duration_seconds && (
@@ -192,26 +192,26 @@ export default function Pump() {
       <Modal
         isOpen={showStopModal}
         onClose={() => setShowStopModal(false)}
-        title="End Pump Session"
+        title="结束吸奶"
       >
         <div className="space-y-4">
           <Input
-            label="Amount expressed (ml)"
+            label="吸出奶量（毫升）"
             type="number"
             inputMode="numeric"
             value={amountMl}
             onChange={(e) => setAmountMl(e.target.value)}
-            placeholder="e.g. 60"
+            placeholder="例如 60"
             autoFocus
           />
           <Input
-            label="Notes (optional)"
+            label="备注（可选）"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Any notes..."
+            placeholder="可填写备注…"
           />
           <Button size="lg" fullWidth onClick={handleStopConfirm}>
-            Save Session
+            保存记录
           </Button>
         </div>
       </Modal>

@@ -32,7 +32,7 @@ describe("Growth", () => {
     renderAppAsAuthenticated(<Growth />);
 
     expect(await screen.findByText(/4\.30/)).toBeInTheDocument();
-    expect(screen.getByText("kg")).toBeInTheDocument();
+    expect(screen.getByText("千克")).toBeInTheDocument();
   });
 
   test("shows entries with height in cm", async () => {
@@ -49,7 +49,7 @@ describe("Growth", () => {
     renderAppAsAuthenticated(<Growth />);
 
     expect(await screen.findByText(/52\.0/)).toBeInTheDocument();
-    expect(screen.getByText("cm")).toBeInTheDocument();
+    expect(screen.getByText("厘米")).toBeInTheDocument();
   });
 
   test("shows lbs conversion", async () => {
@@ -64,16 +64,14 @@ describe("Growth", () => {
     });
     renderAppAsAuthenticated(<Growth />);
 
-    expect(await screen.findByText(/9\.5lbs/)).toBeInTheDocument();
+    expect(await screen.findByText(/9\.5 磅/)).toBeInTheDocument();
   });
 
   test("shows empty state when no entries", async () => {
     setupGrowthHandlers({ entries: [] });
     renderAppAsAuthenticated(<Growth />);
 
-    expect(
-      await screen.findByText(/no growth entries yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无生长记录")).toBeInTheDocument();
   });
 
   test("opens add modal via FAB", async () => {
@@ -81,11 +79,11 @@ describe("Growth", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Growth />);
 
-    await user.click(await screen.findByText("Add"));
+    await user.click(await screen.findByText("添加"));
 
-    expect(await screen.findByText("Log Measurement")).toBeInTheDocument();
-    expect(screen.getByLabelText(/weight/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/height/i)).toBeInTheDocument();
+    expect(await screen.findByText("记录测量")).toBeInTheDocument();
+    expect(screen.getByLabelText("体重（千克）")).toBeInTheDocument();
+    expect(screen.getByLabelText("身高（厘米）")).toBeInTheDocument();
   });
 
   test("logs a weight entry and shows success toast", async () => {
@@ -93,11 +91,11 @@ describe("Growth", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Growth />);
 
-    await user.click(await screen.findByText("Add"));
-    await user.type(await screen.findByLabelText(/weight/i), "4.30");
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(await screen.findByText("添加"));
+    await user.type(await screen.findByLabelText("体重（千克）"), "4.30");
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText(/growth entry logged/i)).toBeInTheDocument();
+    expect(await screen.findByText("已保存生长记录")).toBeInTheDocument();
   });
 
   test("save button is disabled when both fields are empty", async () => {
@@ -105,26 +103,26 @@ describe("Growth", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Growth />);
 
-    await user.click(await screen.findByText("Add"));
+    await user.click(await screen.findByText("添加"));
 
-    expect(screen.getByRole("button", { name: /^save$/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "保存" })).toBeDisabled();
   });
 
   test("shows error toast when log fails", async () => {
     setupGrowthHandlers({ entries: [] });
     server.use(
       http.post(`${TEST_BASE_URL}/api/growth`, () => {
-        return HttpResponse.json({ error: "Server error" }, { status: 500 });
+        return HttpResponse.json({ error: "服务器错误" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Growth />);
 
-    await user.click(await screen.findByText("Add"));
-    await user.type(await screen.findByLabelText(/weight/i), "4.30");
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(await screen.findByText("添加"));
+    await user.type(await screen.findByLabelText("体重（千克）"), "4.30");
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText("Server error")).toBeInTheDocument();
+    expect(await screen.findByText("服务器错误")).toBeInTheDocument();
   });
 
   test("opens edit modal when clicking an entry", async () => {
@@ -142,7 +140,7 @@ describe("Growth", () => {
 
     await user.click(await screen.findByText(/4\.30/));
 
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
   });
 
   test("opens edit modal with prefilled weight", async () => {
@@ -160,8 +158,8 @@ describe("Growth", () => {
 
     await user.click(await screen.findByText(/4\.30/));
 
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
-    expect(screen.getByLabelText(/weight/i)).toHaveValue(4.3);
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
+    expect(screen.getByLabelText("体重（千克）")).toHaveValue(4.3);
   });
 
   test("saves edited weight and shows success toast", async () => {
@@ -178,17 +176,15 @@ describe("Growth", () => {
     renderAppAsAuthenticated(<Growth />);
 
     await user.click(await screen.findByText(/4\.30/));
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
 
-    const weightInput = screen.getByLabelText(/weight/i);
+    const weightInput = screen.getByLabelText("体重（千克）");
     await user.clear(weightInput);
     await user.type(weightInput, "4.50");
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(
-      await screen.findByText(/growth entry updated/i),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Edit Growth")).not.toBeInTheDocument();
+    expect(await screen.findByText("生长记录已更新")).toBeInTheDocument();
+    expect(screen.queryByText("编辑生长记录")).not.toBeInTheDocument();
   });
 
   test("saves edited height and shows success toast", async () => {
@@ -206,17 +202,15 @@ describe("Growth", () => {
     renderAppAsAuthenticated(<Growth />);
 
     await user.click(await screen.findByText(/52\.0/));
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
 
-    const heightInput = screen.getByLabelText(/height/i);
+    const heightInput = screen.getByLabelText("身高（厘米）");
     await user.clear(heightInput);
     await user.type(heightInput, "54.5");
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(
-      await screen.findByText(/growth entry updated/i),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Edit Growth")).not.toBeInTheDocument();
+    expect(await screen.findByText("生长记录已更新")).toBeInTheDocument();
+    expect(screen.queryByText("编辑生长记录")).not.toBeInTheDocument();
   });
 
   test("saves edited weight and height together", async () => {
@@ -234,22 +228,20 @@ describe("Growth", () => {
     renderAppAsAuthenticated(<Growth />);
 
     await user.click(await screen.findByText(/4\.30/));
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
 
-    const weightInput = screen.getByLabelText(/weight/i);
+    const weightInput = screen.getByLabelText("体重（千克）");
     await user.clear(weightInput);
     await user.type(weightInput, "4.50");
 
-    const heightInput = screen.getByLabelText(/height/i);
+    const heightInput = screen.getByLabelText("身高（厘米）");
     await user.clear(heightInput);
     await user.type(heightInput, "55.0");
 
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(
-      await screen.findByText(/growth entry updated/i),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Edit Growth")).not.toBeInTheDocument();
+    expect(await screen.findByText("生长记录已更新")).toBeInTheDocument();
+    expect(screen.queryByText("编辑生长记录")).not.toBeInTheDocument();
   });
 
   test("keeps edit modal open when save fails", async () => {
@@ -264,18 +256,18 @@ describe("Growth", () => {
     });
     server.use(
       http.put(`${TEST_BASE_URL}/api/growth/:id`, () => {
-        return HttpResponse.json({ error: "Update failed" }, { status: 500 });
+        return HttpResponse.json({ error: "更新失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Growth />);
 
     await user.click(await screen.findByText(/4\.30/));
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText("Update failed")).toBeInTheDocument();
-    expect(screen.getByText("Edit Growth")).toBeInTheDocument();
+    expect(await screen.findByText("更新失败")).toBeInTheDocument();
+    expect(screen.getByText("编辑生长记录")).toBeInTheDocument();
   });
 
   test("closes edit modal without saving on close", async () => {
@@ -292,11 +284,11 @@ describe("Growth", () => {
     renderAppAsAuthenticated(<Growth />);
 
     await user.click(await screen.findByText(/4\.30/));
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByText("Edit Growth")).not.toBeInTheDocument();
+    expect(screen.queryByText("编辑生长记录")).not.toBeInTheDocument();
   });
 
   test("deletes entry with double-tap confirmation", async () => {
@@ -313,21 +305,15 @@ describe("Growth", () => {
     renderAppAsAuthenticated(<Growth />);
 
     await user.click(await screen.findByText(/4\.30/));
-    expect(await screen.findByText("Edit Growth")).toBeInTheDocument();
+    expect(await screen.findByText("编辑生长记录")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(
-      await screen.findByText(/tap again to confirm delete/i),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    expect(await screen.findByText("再点一次确认删除")).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("button", { name: /tap again to confirm delete/i }),
-    );
+    await user.click(screen.getByRole("button", { name: "再点一次确认删除" }));
 
-    expect(
-      await screen.findByText(/growth entry deleted/i),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Edit Growth")).not.toBeInTheDocument();
+    expect(await screen.findByText("生长记录已删除")).toBeInTheDocument();
+    expect(screen.queryByText("编辑生长记录")).not.toBeInTheDocument();
   });
 
   test("shows notes in entry list", async () => {

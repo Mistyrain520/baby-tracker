@@ -17,7 +17,10 @@ describe("PinEntry", () => {
     for (let i = 0; i <= 9; i++) {
       expect(screen.getByText(String(i))).toBeInTheDocument();
     }
-    expect(screen.getByText(/enter your pin/i)).toBeInTheDocument();
+    expect(screen.getByText(/请输入 11 位 PIN 码/)).toBeInTheDocument();
+    expect(
+      screen.getByTestId("pin-dots").querySelectorAll("[data-filled]"),
+    ).toHaveLength(11);
   });
 
   test("shows PIN dots that fill as digits are entered", async () => {
@@ -30,35 +33,33 @@ describe("PinEntry", () => {
     expect(filledDotCount()).toBe(2);
   });
 
-  test("auto-submits after 4 digits", async () => {
+  test("auto-submits after 11 digits", async () => {
     const user = userEvent.setup();
     renderApp(<PinEntry />);
 
-    await user.click(screen.getByText("1"));
-    await user.click(screen.getByText("2"));
-    await user.click(screen.getByText("3"));
-    await user.click(screen.getByText("4"));
+    for (const digit of "12345678901") {
+      await user.click(screen.getByText(digit));
+    }
 
-    // Verification triggers — on success the PIN clears
-    expect(filledDotCount()).toBe(4);
+    expect(filledDotCount()).toBe(11);
   });
 
   test("shows error message on invalid PIN", async () => {
     server.use(
       http.post(`${TEST_BASE_URL}/api/auth/verify`, () => {
-        return HttpResponse.json({ error: "Invalid PIN" }, { status: 401 });
+        return HttpResponse.json({ error: "PIN 码不正确" }, { status: 401 });
       }),
     );
 
     const user = userEvent.setup();
     renderApp(<PinEntry />);
 
-    await user.click(screen.getByText("0"));
-    await user.click(screen.getByText("0"));
-    await user.click(screen.getByText("0"));
-    await user.click(screen.getByText("0"));
+    for (let i = 0; i < 11; i++) {
+      await user.click(screen.getByText("0"));
+    }
 
-    expect(await screen.findByText(/invalid pin/i)).toBeInTheDocument();
+    expect(await screen.findByText("PIN 码不正确")).toBeInTheDocument();
+    expect(filledDotCount()).toBe(0);
   });
 
   test("delete button removes last digit", async () => {
@@ -68,7 +69,7 @@ describe("PinEntry", () => {
     await user.click(screen.getByText("1"));
     await user.click(screen.getByText("2"));
 
-    await user.click(screen.getByRole("button", { name: /delete/i }));
+    await user.click(screen.getByRole("button", { name: "删除" }));
 
     expect(filledDotCount()).toBe(1);
   });

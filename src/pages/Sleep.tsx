@@ -53,7 +53,7 @@ export default function Sleep() {
     if (res.error) {
       showToast("error", res.error);
     } else {
-      showToast("success", "Sleep timer started");
+      showToast("success", "已开始记录睡眠");
       refresh();
     }
   };
@@ -77,14 +77,14 @@ export default function Sleep() {
     const res = await api.stopSleep(active.id);
     if (res.error) showToast("error", res.error);
     else {
-      showToast("success", "Sleep recorded");
+      showToast("success", "已保存睡眠记录");
       refresh();
     }
   };
 
   return (
     <PageContainer>
-      <PageHeader title="Sleep" subtitle="Track sleep sessions" />
+      <PageHeader title="睡眠" subtitle="记录宝宝的睡眠时段" />
 
       {/* Active Timer or Start Button */}
       {active ? (
@@ -93,7 +93,7 @@ export default function Sleep() {
             startedAt={active.started_at}
             pauses={JSON.parse(active.pauses)}
             status={active.status as "active" | "paused"}
-            label="Sleeping"
+            label="睡眠中"
             onPause={handlePause}
             onResume={handleResume}
             onStop={handleStop}
@@ -102,20 +102,20 @@ export default function Sleep() {
       ) : (
         <Button size="lg" fullWidth onClick={handleStart} className="mb-6">
           <Play className="w-5 h-5" />
-          Start Sleep
+          开始睡眠
         </Button>
       )}
 
       {/* Recent Entries */}
       <h2 className="text-[15px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wide mb-3">
-        Recent
+        最近记录
       </h2>
 
       {entries.length === 0 && !isLoading ? (
         <EmptyState
           icon={<Moon className="w-6 h-6" />}
-          title="No sleep entries yet"
-          description="Start tracking sleep to see history"
+          title="暂无睡眠记录"
+          description="开始记录睡眠后，记录会显示在这里"
         />
       ) : (
         <div className="space-y-2">

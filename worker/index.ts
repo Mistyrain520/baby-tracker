@@ -25,11 +25,11 @@ app.onError((err, c) => {
     return c.json({ error: err.message }, err.status);
   }
   console.error("Unhandled error:", err);
-  return c.json({ error: "Internal server error" }, 500);
+  return c.json({ error: "服务器内部错误" }, 500);
 });
 
 app.notFound((c) => {
-  return c.json({ error: "Not found" }, 404);
+  return c.json({ error: "未找到" }, 404);
 });
 
 app.use("/api/*", logger());
@@ -63,7 +63,7 @@ app.all("*", async (c) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return c.env.ASSETS.fetch(c.req.raw as any) as unknown as Response;
   }
-  return c.json({ error: "Not found" }, 404);
+  return c.json({ error: "未找到" }, 404);
 });
 
 export default {

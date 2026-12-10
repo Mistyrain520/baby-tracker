@@ -10,12 +10,12 @@ export function formatDuration(seconds: number): string {
   const secs = seconds % 60;
 
   if (hrs > 0) {
-    return `${hrs}h ${mins}m`;
+    return `${hrs}小时${mins > 0 ? `${mins}分钟` : ""}`;
   }
   if (mins > 0) {
-    return `${mins}m ${secs}s`;
+    return `${mins}分钟${secs > 0 ? `${secs}秒` : ""}`;
   }
-  return `${secs}s`;
+  return `${secs}秒`;
 }
 
 export function formatTimerDisplay(seconds: number): string {
@@ -36,11 +36,14 @@ export function formatTimeSince(isoString: string): string {
   const mins = Math.floor(diff / 60000);
   const hrs = Math.floor(mins / 60);
 
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  if (hrs < 24) return `${hrs}h ${mins % 60}m ago`;
+  if (mins < 1) return "刚刚";
+  if (mins < 60) return `${mins}分钟前`;
+  if (hrs < 24) {
+    const remainingMins = mins % 60;
+    return `${hrs}小时${remainingMins > 0 ? `${remainingMins}分钟` : ""}前`;
+  }
   const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
+  return `${days}天前`;
 }
 
 export function formatRelativeDay(isoString: string): string {
@@ -57,24 +60,25 @@ export function formatRelativeDay(isoString: string): string {
     (today.getTime() - entryDay.getTime()) / 86400000,
   );
   if (diffDays === 0) return "";
-  if (diffDays === 1) return "Yesterday";
-  return `${diffDays}d ago`;
+  if (diffDays === 1) return "昨天";
+  return `${diffDays}天前`;
 }
 
 export function formatTime(isoString: string): string {
   const date = new Date(isoString);
-  return date.toLocaleTimeString("en-GB", {
+  return date.toLocaleTimeString("zh-CN", {
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   });
 }
 
 export function formatDate(dateStr: string): string {
   const date = new Date(dateStr + "T00:00:00");
-  return date.toLocaleDateString("en-GB", {
+  return date.toLocaleDateString("zh-CN", {
     weekday: "short",
     day: "numeric",
-    month: "short",
+    month: "long",
   });
 }
 
@@ -89,14 +93,14 @@ export function getToday(): string {
 }
 
 export function formatFrequency(days: number): string {
-  if (days === 1) return "Daily";
-  if (days === 7) return "Weekly";
-  return `Every ${days} days`;
+  if (days === 1) return "每天";
+  if (days === 7) return "每周";
+  return `每 ${days} 天`;
 }
 
 export function getGreeting(): string {
   const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return "早上好";
+  if (hour < 17) return "下午好";
+  return "晚上好";
 }

@@ -59,7 +59,9 @@ describe("App Route Guards", () => {
     test("redirects to pin when unauthenticated", async () => {
       renderApp("/");
 
-      expect(await screen.findByText(/enter your pin/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/请输入 11 位 PIN 码/),
+      ).toBeInTheDocument();
     });
 
     test("shows loading spinner while checking auth", async () => {
@@ -84,13 +86,18 @@ describe("App Route Guards", () => {
         isLoading: false,
       });
 
-      expect(await screen.findByText(/feeds/i)).toBeInTheDocument();
+      expect(
+        await screen.findByRole("link", { name: "喂养" }),
+      ).toBeInTheDocument();
     });
 
     test("redirects to pin when token is invalid", async () => {
       server.use(
         http.get(`${TEST_BASE_URL}/api/auth/check`, () => {
-          return HttpResponse.json({ error: "Unauthorized" }, { status: 401 });
+          return HttpResponse.json(
+            { error: "未登录或登录已失效" },
+            { status: 401 },
+          );
         }),
       );
 
@@ -100,7 +107,9 @@ describe("App Route Guards", () => {
         isLoading: false,
       });
 
-      expect(await screen.findByText(/enter your pin/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/请输入 11 位 PIN 码/),
+      ).toBeInTheDocument();
     });
   });
 
@@ -108,7 +117,9 @@ describe("App Route Guards", () => {
     test("pin page is accessible without authentication", async () => {
       renderApp("/pin");
 
-      expect(await screen.findByText(/enter your pin/i)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/请输入 11 位 PIN 码/),
+      ).toBeInTheDocument();
       expect(screen.getByText("1")).toBeInTheDocument();
       expect(screen.getByText("0")).toBeInTheDocument();
     });

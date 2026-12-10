@@ -30,7 +30,7 @@ describe("Nappy", () => {
     });
     renderAppAsAuthenticated(<Nappy />);
 
-    expect(await screen.findByText("Today")).toBeInTheDocument();
+    expect(await screen.findByText("今天")).toBeInTheDocument();
     expect(screen.getByText("/12")).toBeInTheDocument();
   });
 
@@ -38,9 +38,9 @@ describe("Nappy", () => {
     setupNappyHandlers({ entries: [] });
     renderAppAsAuthenticated(<Nappy />);
 
-    expect(await screen.findByText("Wet")).toBeInTheDocument();
-    expect(screen.getByText("Dirty")).toBeInTheDocument();
-    expect(screen.getByText("Both")).toBeInTheDocument();
+    expect(await screen.findByText("尿湿")).toBeInTheDocument();
+    expect(screen.getByText("便便")).toBeInTheDocument();
+    expect(screen.getByText("混合")).toBeInTheDocument();
   });
 
   test("logs a wet nappy and shows success toast", async () => {
@@ -48,9 +48,9 @@ describe("Nappy", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await user.click(await screen.findByText("Wet"));
+    await user.click(await screen.findByText("尿湿"));
 
-    expect(await screen.findByText(/wet nappy logged/i)).toBeInTheDocument();
+    expect(await screen.findByText("尿湿尿布已记录")).toBeInTheDocument();
   });
 
   test("logs a dirty nappy and shows success toast", async () => {
@@ -58,24 +58,24 @@ describe("Nappy", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await user.click(await screen.findByText("Dirty"));
+    await user.click(await screen.findByText("便便"));
 
-    expect(await screen.findByText(/dirty nappy logged/i)).toBeInTheDocument();
+    expect(await screen.findByText("便便尿布已记录")).toBeInTheDocument();
   });
 
   test("shows error toast when log fails", async () => {
     setupNappyHandlers({ entries: [] });
     server.use(
       http.post(`${TEST_BASE_URL}/api/nappy`, () => {
-        return HttpResponse.json({ error: "Server error" }, { status: 500 });
+        return HttpResponse.json({ error: "服务器错误" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await user.click(await screen.findByText("Wet"));
+    await user.click(await screen.findByText("尿湿"));
 
-    expect(await screen.findByText("Server error")).toBeInTheDocument();
+    expect(await screen.findByText("服务器错误")).toBeInTheDocument();
   });
 
   test("shows recent entries", async () => {
@@ -87,8 +87,8 @@ describe("Nappy", () => {
     });
     renderAppAsAuthenticated(<Nappy />);
 
-    expect(await screen.findByText("Recent")).toBeInTheDocument();
-    const wetElements = screen.getAllByText("Wet");
+    expect(await screen.findByText("最近记录")).toBeInTheDocument();
+    const wetElements = screen.getAllByText("尿湿");
     expect(wetElements.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -96,9 +96,7 @@ describe("Nappy", () => {
     setupNappyHandlers({ entries: [] });
     renderAppAsAuthenticated(<Nappy />);
 
-    expect(
-      await screen.findByText(/no nappy entries yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无尿布记录")).toBeInTheDocument();
   });
 
   test("opens edit modal when clicking an entry", async () => {
@@ -108,12 +106,12 @@ describe("Nappy", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await screen.findByText("Recent");
+    await screen.findByText("最近记录");
     // Click the entry text in the list (second "Wet" — first is the quick-log button)
-    const wetElements = screen.getAllByText("Wet");
+    const wetElements = screen.getAllByText("尿湿");
     await user.click(wetElements[1]);
 
-    expect(await screen.findByText("Edit Nappy")).toBeInTheDocument();
+    expect(await screen.findByText("编辑尿布")).toBeInTheDocument();
   });
 
   test("opens edit modal with prefilled time", async () => {
@@ -129,12 +127,12 @@ describe("Nappy", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await screen.findByText("Recent");
-    const wetElements = screen.getAllByText("Wet");
+    await screen.findByText("最近记录");
+    const wetElements = screen.getAllByText("尿湿");
     await user.click(wetElements[1]);
 
-    expect(await screen.findByText("Edit Nappy")).toBeInTheDocument();
-    expect(screen.getByLabelText(/time/i)).not.toHaveValue("");
+    expect(await screen.findByText("编辑尿布")).toBeInTheDocument();
+    expect(screen.getByLabelText("时间")).not.toHaveValue("");
   });
 
   test("keeps edit modal open when save fails", async () => {
@@ -143,21 +141,21 @@ describe("Nappy", () => {
     });
     server.use(
       http.put(`${TEST_BASE_URL}/api/nappy/:id`, () => {
-        return HttpResponse.json({ error: "Update failed" }, { status: 500 });
+        return HttpResponse.json({ error: "更新失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await screen.findByText("Recent");
-    const wetElements = screen.getAllByText("Wet");
+    await screen.findByText("最近记录");
+    const wetElements = screen.getAllByText("尿湿");
     await user.click(wetElements[1]);
 
-    expect(await screen.findByText("Edit Nappy")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(await screen.findByText("编辑尿布")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText("Update failed")).toBeInTheDocument();
-    expect(screen.getByText("Edit Nappy")).toBeInTheDocument();
+    expect(await screen.findByText("更新失败")).toBeInTheDocument();
+    expect(screen.getByText("编辑尿布")).toBeInTheDocument();
   });
 
   test("closes edit modal without saving on close", async () => {
@@ -167,14 +165,14 @@ describe("Nappy", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await screen.findByText("Recent");
-    const wetElements = screen.getAllByText("Wet");
+    await screen.findByText("最近记录");
+    const wetElements = screen.getAllByText("尿湿");
     await user.click(wetElements[1]);
 
-    expect(await screen.findByText("Edit Nappy")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    expect(await screen.findByText("编辑尿布")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByText("Edit Nappy")).not.toBeInTheDocument();
+    expect(screen.queryByText("编辑尿布")).not.toBeInTheDocument();
   });
 
   test("deletes entry with double-tap confirmation", async () => {
@@ -184,23 +182,19 @@ describe("Nappy", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Nappy />);
 
-    await screen.findByText("Recent");
-    const wetElements = screen.getAllByText("Wet");
+    await screen.findByText("最近记录");
+    const wetElements = screen.getAllByText("尿湿");
     await user.click(wetElements[1]);
 
-    expect(await screen.findByText("Edit Nappy")).toBeInTheDocument();
+    expect(await screen.findByText("编辑尿布")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(
-      await screen.findByText(/tap again to confirm delete/i),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    expect(await screen.findByText("再点一次确认删除")).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("button", { name: /tap again to confirm delete/i }),
-    );
+    await user.click(screen.getByRole("button", { name: "再点一次确认删除" }));
 
-    expect(await screen.findByText(/nappy deleted/i)).toBeInTheDocument();
-    expect(screen.queryByText("Edit Nappy")).not.toBeInTheDocument();
+    expect(await screen.findByText("尿布记录已删除")).toBeInTheDocument();
+    expect(screen.queryByText("编辑尿布")).not.toBeInTheDocument();
   });
 
   test("does not show empty state while loading", async () => {
@@ -208,11 +202,9 @@ describe("Nappy", () => {
     renderAppAsAuthenticated(<Nappy />);
 
     // Quick-log buttons appear immediately
-    expect(await screen.findByText("Wet")).toBeInTheDocument();
+    expect(await screen.findByText("尿湿")).toBeInTheDocument();
 
     // Empty state appears after loading
-    expect(
-      await screen.findByText(/no nappy entries yet/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("暂无尿布记录")).toBeInTheDocument();
   });
 });

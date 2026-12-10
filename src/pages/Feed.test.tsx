@@ -30,7 +30,7 @@ describe("Feed", () => {
     setupFeedHandlers();
     renderAppAsAuthenticated(<Feed />);
 
-    expect(await screen.findByText(/today:/i)).toBeInTheDocument();
+    expect(await screen.findByText(/今日：/)).toBeInTheDocument();
   });
 
   test("shows breast tab with left/right buttons", async () => {
@@ -38,11 +38,9 @@ describe("Feed", () => {
     renderAppAsAuthenticated(<Feed />);
 
     expect(
-      await screen.findByRole("button", { name: /^left$/i }),
+      await screen.findByRole("button", { name: "左侧" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /^right$/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "右侧" })).toBeInTheDocument();
   });
 
   test("starts breast feed and shows success toast", async () => {
@@ -50,11 +48,9 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByRole("button", { name: /^left$/i }));
+    await user.click(await screen.findByRole("button", { name: "左侧" }));
 
-    expect(
-      await screen.findByText(/breast feed started \(left\)/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("已开始左侧母乳喂养")).toBeInTheDocument();
   });
 
   test("switches to formula tab and shows log button", async () => {
@@ -62,10 +58,10 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("Formula"));
+    await user.click(await screen.findByText("配方奶"));
 
     expect(
-      await screen.findByRole("button", { name: /log formula feed/i }),
+      await screen.findByRole("button", { name: "记录配方奶" }),
     ).toBeInTheDocument();
   });
 
@@ -74,16 +70,14 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("Formula"));
-    await user.click(
-      await screen.findByRole("button", { name: /log formula feed/i }),
-    );
+    await user.click(await screen.findByText("配方奶"));
+    await user.click(await screen.findByRole("button", { name: "记录配方奶" }));
 
-    await user.type(await screen.findByLabelText(/amount/i), "150");
-    await user.click(screen.getByRole("button", { name: /^log feed$/i }));
+    await user.type(await screen.findByLabelText("奶量（毫升）"), "150");
+    await user.click(screen.getByRole("button", { name: "保存记录" }));
 
     expect(
-      await screen.findByText(/formula feed logged \(150ml\)/i),
+      await screen.findByText("配方奶已记录（150 毫升）"),
     ).toBeInTheDocument();
   });
 
@@ -92,26 +86,20 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("Formula"));
-    await user.click(
-      await screen.findByRole("button", { name: /log formula feed/i }),
-    );
+    await user.click(await screen.findByText("配方奶"));
+    await user.click(await screen.findByRole("button", { name: "记录配方奶" }));
 
     // Submit without entering an amount
-    await user.click(
-      await screen.findByRole("button", { name: /^log feed$/i }),
-    );
+    await user.click(await screen.findByRole("button", { name: "保存记录" }));
 
-    expect(
-      await screen.findByText(/enter a valid amount/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("请输入有效奶量")).toBeInTheDocument();
   });
 
   test("shows empty state for tab with no entries", async () => {
     setupFeedHandlers({ entries: [] });
     renderAppAsAuthenticated(<Feed />);
 
-    expect(await screen.findByText(/no breast feeds yet/i)).toBeInTheDocument();
+    expect(await screen.findByText("暂无母乳记录")).toBeInTheDocument();
   });
 
   test("shows recent entries filtered by active tab", async () => {
@@ -136,8 +124,8 @@ describe("Feed", () => {
     renderAppAsAuthenticated(<Feed />);
 
     // On breast tab, should see the breast entry
-    expect(await screen.findByText("20m 0s")).toBeInTheDocument();
-    expect(screen.queryByText("150ml")).not.toBeInTheDocument();
+    expect(await screen.findByText("20分钟")).toBeInTheDocument();
+    expect(screen.queryByText("150毫升")).not.toBeInTheDocument();
   });
 
   test("opens edit modal when clicking an entry", async () => {
@@ -154,24 +142,27 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("20m 0s"));
+    await user.click(await screen.findByText("20分钟"));
 
-    expect(await screen.findByText("Edit Feed")).toBeInTheDocument();
+    expect(await screen.findByText("编辑喂养")).toBeInTheDocument();
   });
 
   test("shows error toast when breast feed start fails", async () => {
     setupFeedHandlers();
     server.use(
       http.post(`${TEST_BASE_URL}/api/feed/breast/start`, () => {
-        return HttpResponse.json({ error: "Already active" }, { status: 409 });
+        return HttpResponse.json(
+          { error: "喂养计时已在运行" },
+          { status: 409 },
+        );
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByRole("button", { name: /^left$/i }));
+    await user.click(await screen.findByRole("button", { name: "左侧" }));
 
-    expect(await screen.findByText("Already active")).toBeInTheDocument();
+    expect(await screen.findByText("喂养计时已在运行")).toBeInTheDocument();
   });
 
   test("opens edit modal with prefilled data", async () => {
@@ -190,10 +181,10 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("20m 0s"));
+    await user.click(await screen.findByText("20分钟"));
 
-    expect(await screen.findByText("Edit Feed")).toBeInTheDocument();
-    expect(screen.getByLabelText(/notes/i)).toHaveValue("Good latch");
+    expect(await screen.findByText("编辑喂养")).toBeInTheDocument();
+    expect(screen.getByLabelText("备注")).toHaveValue("Good latch");
   });
 
   test("keeps edit modal open when save fails", async () => {
@@ -204,19 +195,19 @@ describe("Feed", () => {
     });
     server.use(
       http.put(`${TEST_BASE_URL}/api/feed/:id`, () => {
-        return HttpResponse.json({ error: "Update failed" }, { status: 500 });
+        return HttpResponse.json({ error: "更新失败" }, { status: 500 });
       }),
     );
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("30m 0s"));
-    expect(await screen.findByText("Edit Feed")).toBeInTheDocument();
+    await user.click(await screen.findByText("30分钟"));
+    expect(await screen.findByText("编辑喂养")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^save$/i }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
-    expect(await screen.findByText("Update failed")).toBeInTheDocument();
-    expect(screen.getByText("Edit Feed")).toBeInTheDocument();
+    expect(await screen.findByText("更新失败")).toBeInTheDocument();
+    expect(screen.getByText("编辑喂养")).toBeInTheDocument();
   });
 
   test("closes edit modal without saving on close", async () => {
@@ -228,12 +219,12 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("30m 0s"));
-    expect(await screen.findByText("Edit Feed")).toBeInTheDocument();
+    await user.click(await screen.findByText("30分钟"));
+    expect(await screen.findByText("编辑喂养")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByText("Edit Feed")).not.toBeInTheDocument();
+    expect(screen.queryByText("编辑喂养")).not.toBeInTheDocument();
   });
 
   test("closes amount modal on close", async () => {
@@ -241,15 +232,13 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("Formula"));
-    await user.click(
-      await screen.findByRole("button", { name: /log formula feed/i }),
-    );
-    expect(await screen.findByLabelText(/amount/i)).toBeInTheDocument();
+    await user.click(await screen.findByText("配方奶"));
+    await user.click(await screen.findByRole("button", { name: "记录配方奶" }));
+    expect(await screen.findByLabelText("奶量（毫升）")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /close/i }));
+    await user.click(screen.getByRole("button", { name: "关闭" }));
 
-    expect(screen.queryByLabelText(/amount/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("奶量（毫升）")).not.toBeInTheDocument();
   });
 
   test("deletes entry with double-tap confirmation", async () => {
@@ -261,20 +250,16 @@ describe("Feed", () => {
     const user = userEvent.setup();
     renderAppAsAuthenticated(<Feed />);
 
-    await user.click(await screen.findByText("30m 0s"));
-    expect(await screen.findByText("Edit Feed")).toBeInTheDocument();
+    await user.click(await screen.findByText("30分钟"));
+    expect(await screen.findByText("编辑喂养")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(
-      await screen.findByText(/tap again to confirm delete/i),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "删除" }));
+    expect(await screen.findByText("再点一次确认删除")).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole("button", { name: /tap again to confirm delete/i }),
-    );
+    await user.click(screen.getByRole("button", { name: "再点一次确认删除" }));
 
-    expect(await screen.findByText(/feed deleted/i)).toBeInTheDocument();
-    expect(screen.queryByText("Edit Feed")).not.toBeInTheDocument();
+    expect(await screen.findByText("喂养记录已删除")).toBeInTheDocument();
+    expect(screen.queryByText("编辑喂养")).not.toBeInTheDocument();
   });
 
   test("does not show empty state while loading", async () => {
@@ -282,9 +267,9 @@ describe("Feed", () => {
     renderAppAsAuthenticated(<Feed />);
 
     // Tab selector should appear
-    expect(await screen.findByText("Breast")).toBeInTheDocument();
+    expect(await screen.findByText("母乳")).toBeInTheDocument();
 
     // Empty state should appear after loading completes
-    expect(await screen.findByText(/no breast feeds yet/i)).toBeInTheDocument();
+    expect(await screen.findByText("暂无母乳记录")).toBeInTheDocument();
   });
 });

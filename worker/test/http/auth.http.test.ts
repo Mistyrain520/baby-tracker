@@ -9,7 +9,7 @@ describe("HTTP /api/auth", () => {
       data: { token: string };
     }>(env, "/api/auth/verify", {
       method: "POST",
-      body: JSON.stringify({ pin: "1234" }),
+      body: JSON.stringify({ pin: "12345678901" }),
     });
 
     expect(res.status).toBe(200);
@@ -25,7 +25,7 @@ describe("HTTP /api/auth", () => {
       "/api/auth/verify",
       {
         method: "POST",
-        body: JSON.stringify({ pin: "5678" }),
+        body: JSON.stringify({ pin: "56789012345" }),
       },
     );
     expect(first.res.status).toBe(200);
@@ -36,7 +36,7 @@ describe("HTTP /api/auth", () => {
       "/api/auth/verify",
       {
         method: "POST",
-        body: JSON.stringify({ pin: "5678" }),
+        body: JSON.stringify({ pin: "56789012345" }),
       },
     );
     expect(second.res.status).toBe(200);
@@ -47,10 +47,25 @@ describe("HTTP /api/auth", () => {
       "/api/auth/verify",
       {
         method: "POST",
-        body: JSON.stringify({ pin: "0000" }),
+        body: JSON.stringify({ pin: "00000000000" }),
       },
     );
     expect(wrong.res.status).toBe(401);
+  });
+
+  test("rejects PINs that are not exactly 11 digits", async () => {
+    const env = await createHttpEnv();
+
+    const { res } = await requestJson<{ error: unknown }>(
+      env,
+      "/api/auth/verify",
+      {
+        method: "POST",
+        body: JSON.stringify({ pin: "1234" }),
+      },
+    );
+
+    expect(res.status).toBe(400);
   });
 
   test("check returns valid for authenticated session", async () => {

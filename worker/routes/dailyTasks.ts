@@ -124,7 +124,7 @@ dailyTasks.put("/:id", zValidator("json", editSchema), async (c) => {
   const repo = createD1DailyTaskRepository(c.env);
 
   const task = await repo.getById(id);
-  if (!task) return c.json({ error: "Not found" }, 404);
+  if (!task) return c.json({ error: "未找到任务" }, 404);
 
   await repo.update(id, body);
   const updated = await repo.getById(id);
@@ -144,7 +144,7 @@ dailyTasks.post("/:id/complete", async (c) => {
   const repo = createD1DailyTaskRepository(c.env);
 
   const task = await repo.getById(id);
-  if (!task) return c.json({ error: "Not found" }, 404);
+  if (!task) return c.json({ error: "未找到任务" }, 404);
 
   const completion = await repo.addCompletion(id);
   return c.json({ data: { completion } });
