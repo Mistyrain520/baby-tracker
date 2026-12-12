@@ -44,12 +44,9 @@ export default function Feed() {
   const location = useLocation();
   const locationState = location.state as {
     startBreast?: "left" | "right";
-    tab?: Tab;
   } | null;
 
-  const [activeTab, setActiveTab] = useState<Tab>(
-    locationState?.tab || "breast",
-  );
+  const [activeTab, setActiveTab] = useState<Tab>("formula");
   const [active, setActive] = useState<FeedEntry | null>(null);
   const [entries, setEntries] = useState<FeedEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -210,7 +207,7 @@ export default function Feed() {
 
       {/* Tab selector */}
       <div className="flex rounded-[var(--radius-md)] bg-[var(--color-surface-secondary)] p-1 mb-6">
-        {(["breast", "expressed", "formula"] as Tab[]).map((tab) => (
+        {(["formula", "breast", "expressed"] as Tab[]).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}

@@ -371,7 +371,7 @@ export default function Dashboard() {
             label="配方奶"
             color="bg-[var(--color-accent)]/10 text-[var(--color-accent)]"
             onClick={() => {
-              navigate("/feed", { state: { tab: "formula" } });
+              navigate("/feed");
               setShowQuickAdd(false);
             }}
           />
@@ -380,7 +380,7 @@ export default function Dashboard() {
             label="挤母乳"
             color="bg-[var(--color-accent-light)]/10 text-[var(--color-accent)]"
             onClick={() => {
-              navigate("/feed", { state: { tab: "expressed" } });
+              navigate("/feed");
               setShowQuickAdd(false);
             }}
           />
