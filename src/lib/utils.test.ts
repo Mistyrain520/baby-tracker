@@ -9,6 +9,8 @@ import {
   formatDate,
   formatFrequency,
   getGreeting,
+  getLocalDate,
+  getToday,
 } from "./utils";
 
 describe("cn", () => {
@@ -126,5 +128,22 @@ describe("getGreeting", () => {
   test("returns a greeting string", () => {
     const result = getGreeting();
     expect(["早上好", "下午好", "晚上好"].includes(result)).toBe(true);
+  });
+});
+
+describe("getLocalDate", () => {
+  test("early-morning Shanghai time counts as that local day, not the UTC day", () => {
+    // 03:33 on 2026-12-12 in Asia/Shanghai is still 2026-12-11 in UTC;
+    // slicing the ISO string would bucket it into the previous day.
+    expect(getLocalDate("2026-12-11T19:33:00.000Z", "Asia/Shanghai")).toBe(
+      "2026-12-12",
+    );
+    expect(getLocalDate("2026-12-11T23:10:00.000Z", "Asia/Shanghai")).toBe(
+      "2026-12-12",
+    );
+  });
+
+  test("getToday is the local date of now", () => {
+    expect(getToday()).toBe(getLocalDate(new Date().toISOString()));
   });
 });

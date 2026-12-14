@@ -17,6 +17,7 @@ import {
   formatRelativeDay,
   formatTime,
   formatTimeSince,
+  getLocalDate,
   getToday,
 } from "../lib/utils";
 import * as api from "../lib/api";
@@ -145,7 +146,7 @@ export default function Feed() {
 
   const today = getToday();
   const todayFeeds = entries.filter(
-    (e) => e.started_at.slice(0, 10) === today && e.status === "completed",
+    (e) => getLocalDate(e.started_at) === today && e.status === "completed",
   );
   const FEED_INTERVAL_TARGET = 4;
   const lastCompleted = todayFeeds[0];

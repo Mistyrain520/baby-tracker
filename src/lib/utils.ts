@@ -82,14 +82,27 @@ export function formatDate(dateStr: string): string {
   });
 }
 
-export function getToday(): string {
+/**
+ * Calendar date ("YYYY-MM-DD") of an ISO timestamp in the given timezone
+ * (defaults to the device's local timezone). Timestamps from the API are
+ * UTC, so slicing the first 10 characters gives the UTC date — wrong for
+ * early-morning local times east of UTC.
+ */
+export function getLocalDate(
+  isoString: string,
+  timeZone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): string {
   const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   });
-  return formatter.format(new Date());
+  return formatter.format(new Date(isoString));
+}
+
+export function getToday(): string {
+  return getLocalDate(new Date().toISOString());
 }
 
 export function formatFrequency(days: number): string {

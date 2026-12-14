@@ -9,7 +9,7 @@ import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { Modal } from "../components/ui/Modal";
 import { useToast } from "../components/ui/Toast";
-import { formatRelativeDay, formatDate } from "../lib/utils";
+import { formatRelativeDay, formatDate, getLocalDate } from "../lib/utils";
 import * as api from "../lib/api";
 import { Ruler } from "lucide-react";
 import { FloatingActionButton } from "../components/ui/TabBar";
@@ -129,7 +129,7 @@ export default function Growth() {
                     {formatRelativeDay(entry.measured_at)
                       ? `${formatRelativeDay(entry.measured_at)} · `
                       : ""}
-                    {formatDate(entry.measured_at.slice(0, 10))}
+                    {formatDate(getLocalDate(entry.measured_at))}
                   </p>
                   {entry.notes && (
                     <p className="text-[13px] text-[var(--color-text-tertiary)]">

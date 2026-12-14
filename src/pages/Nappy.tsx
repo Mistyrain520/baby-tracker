@@ -6,7 +6,13 @@ import {
 } from "../components/layout/AppShell";
 import { Card } from "../components/ui/Card";
 import { useToast } from "../components/ui/Toast";
-import { cn, formatRelativeDay, formatTime, getToday } from "../lib/utils";
+import {
+  cn,
+  formatRelativeDay,
+  formatTime,
+  getLocalDate,
+  getToday,
+} from "../lib/utils";
 import * as api from "../lib/api";
 import { CloudRain, Droplets } from "lucide-react";
 import { EditNappyModal } from "../components/EditEntryModals";
@@ -46,7 +52,7 @@ export default function Nappy() {
   };
 
   const todayCount = entries.filter(
-    (e) => e.occurred_at.slice(0, 10) === getToday(),
+    (e) => getLocalDate(e.occurred_at) === getToday(),
   ).length;
   const NAPPY_TARGET = 12;
 
