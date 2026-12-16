@@ -12,7 +12,7 @@ const clientRoot = resolve(process.cwd(), "dist");
 const database = createSqliteDatabase(databasePath);
 runMigrations(database.raw);
 
-const env: Env = { DB: database };
+const env: Env = { DB: database, EXPORT_TOKEN: process.env.EXPORT_TOKEN };
 
 async function serveClient(pathname: string): Promise<Response> {
   let decodedPath: string;

@@ -3,6 +3,7 @@ import type { SqliteDatabase } from "./db/sqlite";
 export interface Env {
   DB: SqliteDatabase;
   PIN_HASH?: string;
+  EXPORT_TOKEN?: string;
 }
 
 export interface Session {

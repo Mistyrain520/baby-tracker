@@ -13,6 +13,7 @@ import dashboard from "./routes/dashboard";
 import history from "./routes/history";
 import dailyTasks from "./routes/dailyTasks";
 import growth from "./routes/growth";
+import exportRoute from "./routes/export";
 
 type AppBindings = {
   Bindings: Env;
@@ -50,6 +51,9 @@ app.get("/health", async (c) => {
 
 // Auth routes (no authentication required)
 app.route("/api/auth", auth);
+
+// Read-only export (own EXPORT_TOKEN check inside; disabled when unset)
+app.route("/api/export", exportRoute);
 
 // Protected API routes
 app.use("/api/*", authMiddleware);
